@@ -1,6 +1,6 @@
 # lib/shared/services/webdav_service.dart
 
-With WebDAV v2 enabled, `sync` dispatches to the bound workspace, including retry metadata and durable record conflicts. Configuration and disconnect follow the active library.
+Only a bound, unpaused workspace can run automatic sync. Before setup, a saved account permits connection checks and reviewed setup. An unfinished upload or conflict can be recovered manually at its original destination.
 
 `SyncResult` extends `AutoSyncResult`. Manual and scheduled attempts pass the same retry delay,
 error category, uncertain-write flag and warnings to the scheduler while preserving typed conflicts.
@@ -28,8 +28,8 @@ The five data files — and MyDay's three special cases — are described once i
 | [`testConnection(config)`](#testconnection) | static method | A | One PROPFIND; 207 or 404 means reachable. |
 | [`sync(config, {autoResolve})`](#sync) | static method | A | Full two-way sync under the remote `.lock`. |
 | [`finalizePendingSync(...)`](#finalizependingsync) | static method | A | Upload the user's conflict resolutions. |
-| [`forceUpload(config)`](#forceupload) | static method | A | Overwrite remote with local, no merge. |
-| [`forceDownload(config)`](#forcedownload) | static method | A | Overwrite local with remote, no merge. |
+| [`forceUpload(config)`](#forceupload) | static method | A | The compatibility method returns a failure without network or file access. |
+| [`forceDownload(config)`](#forcedownload) | static method | A | The compatibility method returns a failure without network or file access. |
 
 Re-exported from the package under their original names: `WebDAVConfig`, `WebDAVUploadLock`,
 `RemoteFile`, `RemoteFileStatus`.
@@ -73,11 +73,8 @@ The 12 rows cover 14 `Purpose:` blocks. `SyncResult` inherits scheduler status, 
 - **Returns:** `Future<bool>` — true for HTTP 207 or 404.
 
 ### `sync(config, {autoResolve = false})` <a id="sync"></a>
-- **Side effects:** Acquires the remote `.lock`, then per module in registry order downloads, merges,
-  applies the module's transforms, uploads, and saves the base; then syncs referenced finance and
-  intimacy images; updates `progress`.
-- **Notes:** A per-file failure is collected and the remaining modules still sync. `autoResolve` is
-  false at every production call site.
+
+`ReplicaWorkspace.synchronize` checks the configured target and preserves pending changes and conflicts. Only an unfinished operation permits manual file recovery.
 
 ### `finalizePendingSync(config, pending, resolutions)` <a id="finalizependingsync"></a>
 - **Inputs:** One flat `Map<String, dynamic>` of record ID to chosen record, spanning every module.
@@ -87,11 +84,12 @@ The 12 rows cover 14 `Purpose:` blocks. `SyncResult` inherits scheduler status, 
   still applied immediately before the write.
 
 ### `forceUpload(config)` <a id="forceupload"></a>
-- **Side effects:** Overwrites remote data and uploads missing referenced images under the `.lock`.
+
+The compatibility method returns a failure without network or file access.
 
 ### `forceDownload(config)` <a id="forcedownload"></a>
-- **Side effects:** Replaces local data files and base snapshots; downloads missing images.
-  Lock-free, syntax-only validation.
+
+The compatibility method returns a failure without network or file access.
 
 ## Where the engine documentation lives
 

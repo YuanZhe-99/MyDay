@@ -9,7 +9,7 @@ A privacy-first Flutter app for task management, personal finance tracking, weig
 - **Weight Tracking** — Daily weight logging with date & time.
 - **Intimacy Module** — Activity, partner & toy tracking with detailed logging. Disabled by default; toggle in Settings.
 - **WebDAV Cloud Sync** — Sync data to your own cloud (e.g. Nextcloud) via WebDAV, with per-record three-way merge & auto-sync.
-- **Backup & Restore** — Full local backup (data + images). Optional auto-backup with retention policies.
+- **Backup & Restore** — Save changes and referenced images locally, choose a date to restore, and control daily backups and retention.
 - **ZIP Export / Import** — Export all data as a `.zip` archive for easy migration or sharing.
 - **CSV Import / Export** — Per-module CSV for finance, intimacy, and weight data.
 - **Multi-Language** — English, Japanese, Simplified Chinese, Traditional Chinese.

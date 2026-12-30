@@ -68,7 +68,7 @@ MyDay!!!!! does not collect, upload, or share any personal information. The app 
 
 Data Storage
 
-All data you enter in the app — tasks, financial records, intimate life records, weight records, and settings — is stored locally on your device. Choose a custom local folder before switching to WebDAV v2 (Desktop only).
+All data you enter in the app — tasks, financial records, intimate life records, weight records, and settings — is stored locally on your device. Choose a custom local folder before setting up WebDAV sync (Desktop only).
 
 Network Access
 
@@ -76,7 +76,7 @@ MyDay!!!!! accesses the internet only in the following situations:
 
 • Exchange rate updates: The app periodically fetches currency exchange rates from open.er-api.com to keep your multi-currency financial records up to date. Only the base currency code is sent in the request; no personal or financial data is transmitted.
 
-• WebDAV sync sends data only to the WebDAV server you configure. The optional v2 check can create missing folders along the path you select and retry a temporary test file if locked. After confirmation, SQLite keeps the current records and history on this device. The server receives record changes and referenced images under v2/. These objects are readable by the server. Use HTTPS. Older local and remote data are retained.
+• WebDAV sync sends data only to the WebDAV server you configure. The server check can create missing folders along the path you select and retry a temporary test file if locked. After confirmation, SQLite keeps the current records and history on this device. The server receives record changes and referenced images in a subfolder of the selected folder. These objects are readable by the server. Use HTTPS. Existing local and remote files are retained.
 
 • Bank logo fetching: When you add a financial account with a bank association, the app may fetch the bank's logo from Google Favicon, Icon Horse, DuckDuckGo, or Clearbit using the bank's public website URL. No personal data is sent.
 
@@ -103,7 +103,7 @@ The Todo, Finance, Weight and Intimacy pages can optionally show short summaries
 
 Data Backup
 
-The app provides a local backup feature. Backup files are stored on your device and include all your data and images. The storage and management of backup files is entirely under your control.
+Backups stay on this device and are excluded from WebDAV sync. The first backup saves your records and referenced images. Later backups store changes and reuse existing images. Keep the entire backups folder together when moving your history.
 
 Changes to This Policy
 
@@ -119,7 +119,7 @@ MyDay!!!!! 不收集、上传或共享任何个人信息。应用不包含任何
 
 数据存储
 
-您在应用中输入的所有数据——任务、财务记录、亲密生活记录、体重记录和设置——均存储在您的设备本地。请在启用 WebDAV v2 前选择自定义本机存储路径（仅桌面版）。
+您在应用中输入的所有数据——任务、财务记录、亲密生活记录、体重记录和设置——均存储在您的设备本地。请在启用 WebDAV 前选择自定义本机存储路径（仅桌面版）。
 
 网络访问
 
@@ -127,7 +127,7 @@ MyDay!!!!! 仅在以下情况下访问互联网：
 
 • 汇率更新：应用会定期从 open.er-api.com 获取货币汇率，以保持您的多币种财务记录准确。请求中仅发送基准货币代码，不传输任何个人或财务数据。
 
-• WebDAV 同步仅向您配置的服务器传输数据。可选的 v2 检查会按需补建指定路径中缺少的目录，并在临时测试文件被锁定时重试。确认后，SQLite 在本机保存当前记录和历史。变更记录和引用的图片会同步至服务器的 v2/ 子目录。服务器可以读取这些内容，建议使用 HTTPS。旧版本机和云端数据会保留。
+• WebDAV 同步仅向您配置的服务器传输数据。服务器检查会按需补建指定路径中缺少的目录，并在临时测试文件被锁定时重试。确认后，SQLite 在本机保存当前记录和历史。变更记录和引用的图片会同步至所选目录下的专用子目录。服务器可以读取这些内容，建议使用 HTTPS。原有的本机和云端文件会保留。
 
 • 银行图标获取：当您添加关联银行的财务账户时，应用可能会通过银行的公开网址从 Google Favicon、Icon Horse、DuckDuckGo 或 Clearbit 获取银行图标。不会发送任何个人数据。
 
@@ -154,7 +154,7 @@ MyDay!!!!! 仅在以下情况下访问互联网：
 
 数据备份
 
-应用提供本地备份功能。备份文件存储在您的设备上，包含您的所有数据和图片。备份文件的存储和管理完全由您掌控。
+备份只保存在本机，不参与 WebDAV 同步。首次备份保存记录和引用的图片，之后只保存变更并复用已有图片。移动备份时，请保留整个备份文件夹。
 
 政策变更
 
@@ -170,7 +170,7 @@ MyDay!!!!! 不收集、上傳或分享任何個人資訊。應用程式不包含
 
 資料儲存
 
-您在應用程式中輸入的所有資料——任務、財務記錄、親密生活記錄、體重記錄和設定——均儲存在您的裝置本機。請在啟用 WebDAV v2 前選擇自訂本機儲存路徑（僅桌面版）。
+您在應用程式中輸入的所有資料——任務、財務記錄、親密生活記錄、體重記錄和設定——均儲存在您的裝置本機。請在啟用 WebDAV 前選擇自訂本機儲存路徑（僅桌面版）。
 
 網路存取
 
@@ -178,7 +178,7 @@ MyDay!!!!! 僅在以下情況下存取網際網路：
 
 • 匯率更新：應用程式會定期從 open.er-api.com 取得貨幣匯率，以保持您的多幣種財務記錄準確。請求中僅發送基準貨幣代碼，不傳輸任何個人或財務資料。
 
-• WebDAV 同步僅向您設定的伺服器傳輸資料。選用的 v2 檢查會視需要建立指定路徑中缺少的資料夾，並在暫存測試檔案遭鎖定時重試。確認後，SQLite 在本機儲存目前記錄和歷史。變更記錄與引用圖片會同步至伺服器的 v2/ 子目錄。伺服器可以讀取這些內容，建議使用 HTTPS。舊版本機與雲端資料會保留。
+• WebDAV 同步僅向您設定的伺服器傳輸資料。伺服器檢查會視需要建立指定路徑中缺少的資料夾，並在暫存測試檔案遭鎖定時重試。確認後，SQLite 在本機儲存目前記錄和歷史。變更記錄與引用圖片會同步至所選資料夾下的專用子資料夾。伺服器可以讀取這些內容，建議使用 HTTPS。原有的本機與雲端檔案會保留。
 
 • 銀行圖示取得：當您新增關聯銀行的財務帳戶時，應用程式可能會透過銀行的公開網址從 Google Favicon、Icon Horse、DuckDuckGo 或 Clearbit 取得銀行圖示。不會傳送任何個人資料。
 
@@ -205,7 +205,7 @@ MyDay!!!!! 僅在以下情況下存取網際網路：
 
 資料備份
 
-應用程式提供本機備份功能。備份檔案儲存在您的裝置上，包含您的所有資料和圖片。備份檔案的儲存和管理完全由您掌控。
+備份只儲存在本機，不參與 WebDAV 同步。首次備份會儲存記錄與引用的圖片，之後只儲存變更並重複使用已有的圖片。移動備份時，請保留整個備份資料夾。
 
 政策變更
 
@@ -221,7 +221,7 @@ MyDay!!!!! は個人情報の収集、アップロード、共有を一切行い
 
 データ保存
 
-アプリに入力されたすべてのデータ（タスク、財務記録、親密な生活の記録、体重記録、設定）は、お客様のデバイスにローカルで保存されます。WebDAV v2 を有効にする前にローカル保存先を選択してください（デスクトップ版のみ）。
+アプリに入力されたすべてのデータ（タスク、財務記録、親密な生活の記録、体重記録、設定）は、お客様のデバイスにローカルで保存されます。WebDAV を有効にする前にローカル保存先を選択してください（デスクトップ版のみ）。
 
 ネットワークアクセス
 
@@ -229,7 +229,7 @@ MyDay!!!!! は以下の場合にのみインターネットにアクセスしま
 
 • 為替レートの更新：アプリは open.er-api.com から定期的に為替レートを取得し、複数通貨の財務記録を最新に保ちます。リクエストには基準通貨コードのみが送信され、個人情報や財務データは送信されません。
 
-• WebDAV 同期では、設定したサーバーにのみデータを送信します。任意の v2 チェックでは、指定したパスに足りないフォルダーを作成し、一時テストファイルがロックされた場合に再試行します。確定後、SQLite が現在の記録と履歴を端末に保存します。変更した記録と参照画像をサーバーの v2/ に同期します。サーバー側で内容を読み取れるため、HTTPS を推奨します。端末とサーバーの旧データは残ります。
+• WebDAV 同期では、設定したサーバーにのみデータを送信します。サーバーの確認では、指定したパスに足りないフォルダーを作成し、一時テストファイルがロックされた場合に再試行します。確定後、SQLite が現在の記録と履歴を端末に保存します。変更した記録と参照画像を指定したフォルダー内の専用フォルダーに同期します。サーバー側で内容を読み取れるため、HTTPS を推奨します。端末とサーバーの元のファイルは残ります。
 
 • 銀行ロゴの取得：銀行に関連付けられた金融口座を追加する際、アプリは銀行の公開ウェブサイトURLを使用して Google Favicon、Icon Horse、DuckDuckGo、または Clearbit から銀行のロゴを取得する場合があります。個人データは送信されません。
 
@@ -256,7 +256,7 @@ ToDo・家計・体重・性生活の各ページでは、端末に内蔵され�
 
 データバックアップ
 
-アプリはローカルバックアップ機能を提供しています。バックアップファイルはお客様のデバイスに保存され、すべてのデータと画像が含まれます。バックアップファイルの保存と管理は完全にお客様の管理下にあります。
+バックアップはこの端末にのみ保存され、WebDAV 同期の対象外です。初回は記録と参照画像を保存し、次回からは画像を再利用して変更分だけを保存します。移動するときはバックアップフォルダーごと移動してください。
 
 ポリシーの変更
 

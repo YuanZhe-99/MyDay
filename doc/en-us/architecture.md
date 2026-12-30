@@ -1,6 +1,6 @@
 # Architecture
 
-After the user enables [WebDAV v2](sync.md), `todoWorkspace` owns registered reads and writes, images, backups and transfers. Existing model codecs validate data and the worker persists record changes and pending state together. The original file storage rules below apply to installations that have not switched.
+After the user enables [WebDAV](sync.md), `todoWorkspace` owns registered reads and writes, images, backups and transfers. Existing model codecs validate data and the worker persists record changes and pending state together. The original file storage rules below apply to installations that have not switched.
 
 P3 shared profile ownership and adapters: [shared-ui.md](shared-ui.md). Existing formats and module order are retained.
 
@@ -203,7 +203,7 @@ interoperable.
 - **What stays here:** all models, the per-feature storage hubs, the per-module merge wrappers, and
   the unknown-field preservation **schemas** (which name MyDay's own fields).
 - **What moved:** the transport, lock lifecycle, merge pipeline, `.sync_base` snapshots, image sync,
-  backup bundle and blob store, ZIP allowlist, atomic writers, and sync scheduling.
+  backup timeline and image store, ZIP allowlist, atomic writers, and sync scheduling.
 - **The seam:** [`functions/app/data_modules.md`](functions/app/data_modules.md) declares the
   `StorageAdapter` over `TodoStorage` plus one `DataModule` per data file. It replaced four of the
   five hardcoded copies of the data-file list this app used to carry, and it is where MyDay's three

@@ -10,6 +10,7 @@
 //   flutter test --dart-define=GOLDEN_RECORD=true test/golden/webdav_golden_test.dart  (record)
 import 'dart:convert';
 import 'dart:io';
+import 'package:myapps_data/myapps_data.dart' as shared;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:my_day/l10n/app_localizations.dart';
@@ -379,7 +380,15 @@ void main() {
             await tester.pump();
           }
 
+          await waitFor(find.byKey(const ValueKey('replica-open')));
+          expect(find.byType(MyAppsWebDavSyncActions), findsNothing);
+          expect(find.byType(shared.MyAppsWebDavAutoSync), findsNothing);
+          expect(
+            labels.replicaTitle,
+            isNot(matches(RegExp(r'v[12]|新版|旧版|舊版', caseSensitive: false))),
+          );
           await press('replica-open');
+          expect(find.textContaining('/v2/'), findsNothing);
           expect(sb.recorder.exchanges, isEmpty);
           sb.server.injectFault(
             (method, path) => method == 'PUT' && path.contains('/v2/probe-'),
@@ -416,11 +425,11 @@ void main() {
           );
           await tester.pump();
           expect(
-            tester.widget<MyAppsWebDavSyncActions>(actions).allowForce,
-            isFalse,
+            tester.widget<MyAppsWebDavSyncActions>(actions).syncLabel,
+            labels.settingsWebDAVSyncNow,
           );
-          expect(find.text(labels.settingsWebDAVForceUpload), findsNothing);
-          expect(find.text(labels.settingsWebDAVForceDownload), findsNothing);
+          expect(find.byIcon(Icons.upload), findsNothing);
+          expect(find.byIcon(Icons.download), findsNothing);
           await tester.pumpWidget(const SizedBox.shrink());
           await tester.pump(const Duration(seconds: 1));
           expect(tester.takeException(), isNull);
@@ -465,13 +474,10 @@ void main() {
       );
       final snapshot = await timeline.preview((await timeline.archive())!.id);
       final previous = BackupService.appDirProvider;
-      final oldFormat = BackupService.incremental;
       addTearDown(() {
         BackupService.appDirProvider = previous;
-        BackupService.incremental = oldFormat;
       });
       BackupService.appDirProvider = () async => dir;
-      BackupService.incremental = true;
       for (final entry in data.entries) {
         await File(p.join(dir.path, entry.key)).writeAsString(entry.value);
       }
@@ -508,11 +514,35 @@ void main() {
     },
   );
 
+  test(
+    'a saved connection cannot start file sync or overwrite either side',
+    () async {
+      final sb = await newSandbox();
+      addTearDown(() => sb.dir.delete(recursive: true));
+      final config = _config().copyWith(autoSync: true);
+      await WebDAVService.saveConfig(config);
+      await zone(sb, () async {
+        expect((await WebDAVService.sync(config)).success, isFalse);
+        expect((await WebDAVService.forceUpload(config)).success, isFalse);
+        expect((await WebDAVService.forceDownload(config)).success, isFalse);
+      });
+      expect(sb.recorder.exchanges, isEmpty);
+      expect(sb.server.files, isEmpty);
+    },
+  );
+
+  // Retain the file-engine transcripts independently of the application entry point.
+  final fileEngine = shared.WebDavSyncEngine(
+    storage: const TodoStorageAdapter(),
+    modules: todoModuleRegistry,
+    defaultRemotePath: todoDefaultRemotePath,
+  );
+
   group('webdav sync request-sequence goldens', () {
     test('first sync (local data, empty remote)', () async {
       final sb = await newSandbox();
       await sb.writeLocalData(_dataSet());
-      final result = await zone(sb, () => WebDAVService.sync(_config()));
+      final result = await zone(sb, () => fileEngine.sync(_config()));
       expect(result.success, isTrue, reason: result.error);
       await expectGolden(sb, 'sync_first');
       expect(
@@ -550,7 +580,7 @@ void main() {
       await sb.writeLocalData(local);
       sb.seedRemote(base);
       await sb.writeBase(base);
-      final result = await zone(sb, () => WebDAVService.sync(_config()));
+      final result = await zone(sb, () => fileEngine.sync(_config()));
       expect(result.success, isTrue, reason: result.error);
       await expectGolden(sb, 'sync_local_change');
       expect(
@@ -590,7 +620,7 @@ void main() {
       await sb.writeLocalData(base);
       sb.seedRemote(remote);
       await sb.writeBase(base);
-      final result = await zone(sb, () => WebDAVService.sync(_config()));
+      final result = await zone(sb, () => fileEngine.sync(_config()));
       expect(result.success, isTrue, reason: result.error);
       await expectGolden(sb, 'sync_remote_change');
       expect(
@@ -639,6 +669,22 @@ void main() {
       sb.seedRemote(remote);
       await sb.writeBase(base);
 
+      // Recovery is offered only for an unresolved operation on this endpoint.
+      final module = todoModuleRegistry.modules.first;
+      await const shared.SyncJournalStore().writePendingConflicts(
+        Directory(sb.appDir),
+        [
+          shared.PersistedPendingConflict(
+            moduleId: module.moduleId,
+            fileName: module.fileName,
+            conflictIds: const ['pending'],
+            localHash: 'local',
+            remoteHash: 'remote',
+            detectedAt: DateTime.utc(2026),
+          ),
+        ],
+      );
+      expect(await todoWorkspace.needsRecovery(), isTrue);
       final syncResult = await zone(sb, () => WebDAVService.sync(_config()));
       expect(
         syncResult.pending,
@@ -659,6 +705,7 @@ void main() {
         ),
       );
       expect(fin, isTrue);
+      expect(await todoWorkspace.needsRecovery(), isFalse);
       await expectGolden(sb, 'sync_conflict_finalize');
       expect(
         sb.server.readText(sb.remote('weight_data.json')),
@@ -678,7 +725,7 @@ void main() {
           },
         ),
       );
-      final result = await zone(sb, () => WebDAVService.forceUpload(_config()));
+      final result = await zone(sb, () => fileEngine.forceUpload(_config()));
       expect(result.success, isTrue, reason: result.error);
       await expectGolden(sb, 'force_upload');
       expect(
@@ -742,7 +789,7 @@ void main() {
       sb.seedRemote(remote);
       sb.server.seed(sb.remote('images/cover_remote.jpg'), [9, 9, 9]);
       await sb.writeBase(local);
-      final result = await zone(sb, () => WebDAVService.sync(_config()));
+      final result = await zone(sb, () => fileEngine.sync(_config()));
       expect(result.success, isTrue, reason: result.error);
       await expectGolden(sb, 'sync_image_add_both_sides');
       expect(sb.server.exists(sb.remote('images/cover_local.jpg')), isTrue);

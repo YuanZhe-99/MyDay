@@ -7,7 +7,6 @@ import '../../l10n/app_localizations.dart';
 import '../services/auto_sync_service.dart';
 import '../services/backup_service.dart';
 import '../services/reminder_service.dart';
-import '../services/sync_wake_lock.dart';
 import '../services/webdav_service.dart';
 import '../utils/adaptive_layout.dart';
 
@@ -78,8 +77,7 @@ class _BackupPageState extends State<BackupPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            BackupService.incremental &&
-                    _backups.any((b) => b.file.path == file.path)
+            _backups.any((b) => b.file.path == file.path)
                 ? l10n.backupUnchanged
                 : l10n.backupCreated,
           ),
@@ -87,15 +85,9 @@ class _BackupPageState extends State<BackupPage> {
       );
       await _load();
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            BackupService.incremental
-                ? l10n.backupIncrementalFailed
-                : l10n.backupFailed,
-          ),
-        ),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.backupFailed)));
     }
   }
 
@@ -147,7 +139,7 @@ class _BackupPageState extends State<BackupPage> {
     );
     if (confirmed == true) {
       await BackupService.deleteBackup(info.file);
-      _load();
+      if (mounted) await _load();
     }
   }
 
@@ -263,75 +255,16 @@ class _BackupPageState extends State<BackupPage> {
     }
 
     if (!mounted) return;
-    await _handlePostRestoreSync(
-      webDavConfigured && todoWorkspace.state.value == null ? config : null,
-    );
-    if (mounted) await _load();
-  }
-
-  /// Purpose: Offer a force upload after a restore with WebDAV configured.
-  /// Inputs: `config` — the WebDAV config loaded before the restore, or null
-  /// when WebDAV sync is not configured.
-  /// Returns: `Future<void>`.
-  /// Side effects: May force-upload local data to the WebDAV remote under a
-  /// wake lock and show dialogs/snackbars.
-  /// Notes: Internal helper used within this file only. Auto-sync was already
-  /// disabled by [_restoreBackup] before any file was written; this helper
-  /// only handles the user-facing follow-up. Does nothing beyond a success
-  /// snackbar when WebDAV sync is not configured: restoring an older backup
-  /// and letting auto-sync merge it would otherwise propagate stale records
-  /// and deletions to the remote and other devices.
-  Future<void> _handlePostRestoreSync(WebDAVConfig? config) async {
-    final l10n = AppLocalizations.of(context)!;
-
-    if (config == null) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(l10n.backupRestoreSuccess)));
-      return;
-    }
-
-    final forceUpload = await showDialog<bool>(
-      context: context,
-      barrierDismissible: false,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.backupRestoreSuccess),
-        content: Text(
-          '${l10n.backupRestoredSyncDisabled}\n\n'
-          '${l10n.backupForceUploadPrompt}',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(l10n.backupForceUploadSkip),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(l10n.settingsWebDAVForceUpload),
-          ),
-        ],
-      ),
-    );
-    if (forceUpload != true || !mounted) return;
-
-    await SyncWakeLock.acquire();
-    SyncResult result;
-    try {
-      result = await WebDAVService.forceUpload(config);
-    } finally {
-      await SyncWakeLock.release();
-    }
-    if (!mounted) return;
-    AutoSyncService.instance.recordSyncResult(result);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          result.success
-              ? l10n.backupForceUploadDone
-              : l10n.backupForceUploadFailed,
+          todoWorkspace.state.value?.paused == true
+              ? l10n.backupRestoredSyncDisabled
+              : l10n.backupRestoreSuccess,
         ),
       ),
     );
+    await _load();
   }
 
   /// Purpose: Bind the date-grouped history to this application's backup policy.
@@ -360,10 +293,8 @@ class _BackupPageState extends State<BackupPage> {
                   note: l10n.backupLocalOnlyNote,
                   latestLabel: l10n.backupLatest,
                   historyLabel: l10n.backupHistory(_backups.length),
-                  fullLabel: l10n.backupFull,
                   protectionLabel: l10n.backupProtection,
                   changedLabel: l10n.backupChangeCount,
-                  incrementalLabel: l10n.backupIncremental,
                   createLabel: l10n.backupCreateNow,
                   emptyLabel: l10n.backupEmpty,
                   corruptLabel: l10n.backupCorrupt,
@@ -378,13 +309,6 @@ class _BackupPageState extends State<BackupPage> {
                     autoBackupDescription: l10n.backupAutoDailyDesc,
                     autoBackup: _autoBackup,
                     onAutoBackupChanged: _toggleAutoBackup,
-                    incrementalTitle: l10n.backupIncremental,
-                    incrementalDescription: l10n.backupIncrementalHelp,
-                    incremental: BackupService.incremental,
-                    onIncrementalChanged: (enabled) async {
-                      setState(() => BackupService.incremental = enabled);
-                      await BackupService.saveSettings();
-                    },
                     retentionTitle: l10n.backupRetention,
                     retentionDays: _retentionDays,
                     retentionOptions: _retentionOptions,

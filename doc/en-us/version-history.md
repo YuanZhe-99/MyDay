@@ -1,5 +1,9 @@
 # Version history
 
+## 1.8.9 — Backup history and WebDAV setup (2026-12-30)
+
+Manual and daily [backups](backup-restore.md) use one history. After the first backup, MyDay saves changes and reuses images. When you delete a backup or it expires, the next backup keeps the data it needs. Existing backups remain restorable. [WebDAV](sync.md) has one setup flow. Review the initial data before syncing and approve restored data before uploading it.
+
 ## 1.8.8 — Timer history, incremental backups and WebDAV setup (2026-12-30)
 
 [Incremental backups](backup-restore.md) and [WebDAV v2 setup](sync.md) now preserve every timer entry when start times coincide. The original order, durations and extension fields survive conversion and restore. The setup wizard identifies the failed step, retains valid choices and lets you refresh a changed preview before confirming again.

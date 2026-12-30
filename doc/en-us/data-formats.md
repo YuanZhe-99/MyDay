@@ -2,7 +2,7 @@
 
 After [v2 activation](sync.md), `.replica-v2/active/` holds `replica.sqlite`, writer identity, sync configuration and verified media. `view/` is a rebuildable display cache. Original module files stop updating. Registry-based ZIP and backup exports exclude the database, identity, credentials and pending queue.
 
-`incrementalBackupEnabled` in `storage_config.json` defaults to false. It controls the format of future local backups. Independent `backups/timeline-v3/` manifests, segments and images stay on this device.
+All captures use `backups/timeline-v3/`. The manifest, compressed segments and image objects stay on the device. Saving backup preferences removes the obsolete `incrementalBackupEnabled` key.
 
 P3 shared profile ownership and adapters: [shared-ui.md](shared-ui.md). Existing formats and module order are retained.
 
@@ -273,7 +273,7 @@ platform app documents directory on mobile; desktop users can choose a custom st
 | WebDAV config | `webdav_config.json` | No | User server config and credentials; moved with custom storage path |
 | Sync base | `.sync_base/*.json` | No | Last-synced snapshots for three-way merge |
 | Images | `images/*` | Yes | Referenced finance/intimacy images and, since 1.6.0, the profile avatar (`images/avatar_<uuid>.jpg`) sync; backups include images. Files are `<uuid><ext>` in any image format, including `.svg` (bundled bank logos copied on preset pick, v1.4.5); no format change |
-| Backups | `backups/backup_*.json` | No | Local recovery bundles; v2 bundles reference deduplicated image blobs |
+| Local backups | `backups/timeline-v3/`, `backups/backup_*.json` | No | Recovery points and previously saved bundles |
 | Backup image blobs | `backups/blobs/` | No | Content-addressed (`sha256`), shared across backups, reference-counted GC |
 | On-device AI insights | `ai_insights.json` | No | Per-device cache of generated insight cards (v1.5.0); never synced, backed up or exported; rebuildable, so an unreadable file reads as empty |
 

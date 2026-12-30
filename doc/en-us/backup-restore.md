@@ -5,21 +5,19 @@ P3 shared profile ownership and adapters: [shared-ui.md](shared-ui.md). Existing
 Primary source: the "Backup, Import, Export, and Images" section of `AGENTS.md`, cross-checked
 against `lib/shared/services/backup_service.dart` (skimmed for the blob GC mechanism).
 
-## Incremental recovery points
+## Backup history
 
-If an incremental backup fails, turn off **Incremental backup** and choose **Create backup** to save a full copy. Check your data and referenced images before enabling incremental backups again.
+Use **Create backup** to save a recovery point. Daily backups follow the same rules. The first point includes all registered records and their referenced images. Later points store changes and reuse identical images. Unchanged data reuses the last point. Backups work before WebDAV setup and stay on this device. Keep the entire `backups/` directory together when moving history.
 
-Several timer entries can start at the same time. Incremental backups and WebDAV v2 setup keep every occurrence in its original order, including entries with different durations. You can leave these records as they are.
+The history groups points by date. Use the menu beside a time to restore or delete it. Deleting A from A → B → C merges the data B still needs into B. Deleting B instead keeps A and stores the changes from A to C. The remaining times, records and images are preserved. Automatic expiration follows the same rules. If validation fails, check available space, the records and their images before retrying.
 
-After [WebDAV v2 activation](sync.md), full backups and ZIP exports use a consistent SQLite snapshot. Incremental backups read revision history. Restore first protects the current state and commits selected records and images together. Review the data before allowing publication in WebDAV settings. Auto-sync remains a separate choice. File scanning and force-upload instructions below apply to legacy sync only.
+The file store compares registered modules. After [WebDAV setup](sync.md), backups read committed SQLite revisions. Restore checks dependencies and protects current data before replacement. Review the result in WebDAV settings before allowing synchronization. Automatic sync stays off until you enable it.
 
-The page shows the most recent available backup above a timeline grouped by local date. When both formats exist, filter by full or incremental backups. Use the menu beside an entry to restore or delete it. The confirmation displays the selected time and explains that automatic sync pauses. A shield identifies a new point saved before restoration.
+The reminder service schedules daily backups. Timer entries with matching start times keep their original order and individual durations.
 
-Enable **Incremental backup** on the backup page to use format 3 for new manual and daily backups. The first point captures the registered modules and referenced images. Subsequent points store changed records and reuse existing images. Unchanged data reuses the latest point. The size shown covers the new segment and manifest. Keep the entire `backups/timeline-v3/` folder together. It stays out of WebDAV and ZIP transfers.
+## Restoring existing bundles
 
-Both formats remain selectable after changing the switch. Restoration validates the chain and protects the current modules before replacement. The live file store still requires reading each module during capture. The reminder service continues to control the daily schedule.
-
-## Backup format v2
+Existing JSON bundles and their images remain available in the same list. Only the timeline receives new points.
 
 `BackupService` manages manual backups, a daily auto-backup, retention, and module-selective
 restore. Each `backups/backup_*.json` bundle stores data-module JSON strings plus an `_imageRefs`
@@ -46,7 +44,7 @@ avatar file travels in `images/` with the other images. The per-module restore d
 ## Blob garbage collection
 
 - A blob is physically deleted only when **no remaining backup** references it.
-- GC runs after create/delete/retention operations.
+- GC runs after deleting or expiring bundles.
 - GC **aborts entirely** if any remaining bundle is unparseable — the reference set would be
   unknown, so nothing is deleted under uncertainty:
 
@@ -90,11 +88,7 @@ avatar file travels in `images/` with the other images. The per-module restore d
   2. refreshes mobile reminder schedules,
   3. warns when v2 image blobs were missing from the blob store
      (`backupRestoreMissingImages`), and
-  4. — only when WebDAV sync is configured — asks whether to force-upload the restored data (wake
-     lock held for the duration, result recorded in sync status).
-
-  Without step 4, the next ordinary sync would treat restored-old data as if it were a fresh local
-  edit/deletion and propagate it outward to the remote and other devices.
+  4. keeps synchronization paused for review in WebDAV settings.
 
 ## Import/Export — ZIP-only, no more CSV/JSON
 
@@ -121,6 +115,5 @@ back up and restore with no format change.
 
 - [Architecture](architecture.md) — `DataFileSafety` validation and atomic-write mechanics reused
   here.
-- [WebDAV Sync](sync.md) — why disabling auto-sync before restore matters, and the force-upload
-  offer after a successful restore.
+- [WebDAV Sync](sync.md) — why disabling auto-sync before restore matters, and review after restore.
 - [Data Formats](data-formats.md) — the six data JSON files these backup/import flows cover.

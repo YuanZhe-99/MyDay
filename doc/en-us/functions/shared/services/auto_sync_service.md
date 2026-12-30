@@ -1,6 +1,6 @@
 # lib/shared/services/auto_sync_service.dart
 
-With WebDAV v2 enabled, the scheduler listens to committed revisions. Startup, resume and timer work use the active WebDAV protocol and respect the restore pause.
+Only a bound, unpaused workspace can run automatic sync. Before setup, a saved account permits connection checks and reviewed setup. An unfinished upload or conflict can be recovered manually at its original destination.
 
 **Facade over the shared scheduler.** The lifecycle observer, 30-second save debounce, 15-minute
 periodic timer, in-flight guard, and status bookkeeping moved to the `myapps_data` package
@@ -11,7 +11,7 @@ periodic timer, in-flight guard, and status bookkeeping moved to the `myapps_dat
 | Hook | Value |
 |---|---|
 | `storage` | `TodoStorageAdapter` restores dirty generations and pending conflicts before the first attempt. |
-| `isAutoSyncActive` | Config exists, is configured, and has `autoSync` enabled. |
+| `isAutoSyncActive` | Requires consent, a bound library, enabled `autoSync` and no restore pause. |
 | `runSync` | `WebDAVService.sync(config)` — never with `autoResolve`. |
 | `consumeLocalDataChanged` | `WebDAVService.consumeLocalDataChanged`. |
 | `onPeriodicTick` | **`null` — deliberately.** |
@@ -36,7 +36,7 @@ here would double-drive it.
 | `notifyLocalDataChangedIfNeeded()` | method | A | Fire reload callbacks **if** the engine flag is set. |
 | `notifyLocalDataChangedNow()` | method | A | Fire reload callbacks unconditionally (restore, ZIP import). |
 | `start()` / `stop()` | methods | A | Begin and end observing lifecycle and running timers. |
-| `notifySaved()` | method | A | Storage hook: restart the 30-second debounce. |
+| `notifySaved()` | method | A | `localChanges` schedules sync once per committed revision. `notifySaved()` remains an inert compatibility callback. |
 | `requestSyncNow()` | method | A | Cancel any pending debounce and sync immediately. |
 
 The 12 grouped rows cover 19 `/// Purpose:` blocks. `status` combines pending edits, uncertain uploads, conflicts, warnings and timestamps in one read-only snapshot.
@@ -47,7 +47,7 @@ The 12 grouped rows cover 19 `/// Purpose:` blocks. `status` combines pending ed
 - Auto-sync leaves `autoResolve` disabled: true two-sided conflicts are recorded as visible pending
   status rather than silently applying last-writer-wins.
 - Overlapping triggers are silently skipped by the in-flight guard.
-- `notifySaved()` is ignored before `start()`.
+- `localChanges` schedules sync once per committed revision. `notifySaved()` remains an inert compatibility callback.
 - On resume, mobile reminder schedules are refreshed so per-day notification bodies are recomputed
   from current data after suspension.
 

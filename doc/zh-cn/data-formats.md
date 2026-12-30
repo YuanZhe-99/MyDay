@@ -1,8 +1,8 @@
 # 数据格式
 
-启用 [v2](sync.md) 后，`.replica-v2/active/` 保存 `replica.sqlite`、设备身份、同步配置及已验证的图片对象。`view/` 是可重建的显示缓存。原模块文件停止更新。ZIP 和备份按注册表导出，不包含数据库、身份、凭据或待发队列。
+启用 [WebDAV](sync.md) 后，`.replica-v2/active/` 保存 `replica.sqlite`、设备身份、同步配置及已验证的图片对象。`view/` 是可重建的显示缓存。原模块文件停止更新。ZIP 和备份按注册表导出，不包含数据库、身份、凭据或待发队列。
 
-`storage_config.json` 的 `incrementalBackupEnabled` 默认为 false，决定新本机备份的格式。`backups/timeline-v3/` 下的清单、数据段和图片仅保存在本机。
+所有新备份统一写入 `backups/timeline-v3/`，清单、压缩数据段和图片对象仅保存在本机。保存备份设置时移除废弃的 `incrementalBackupEnabled` 键。
 
 P3 公共资料实现与适配见 [shared-ui.md](shared-ui.md)，格式和模块顺序保持不变。
 
@@ -103,7 +103,7 @@ P3 公共资料实现与适配见 [shared-ui.md](shared-ui.md)，格式和模块
 | WebDAV 配置 | `webdav_config.json` | 否 | 用户服务器配置和凭据；随自定义存储路径移动 |
 | 同步基线 | `.sync_base/*.json` | 否 | 三方合并的上次同步快照 |
 | 图像 | `images/*` | 是 | 引用的财务/亲密图像以及（自 1.6.0 起）个人资料头像（`images/avatar_<uuid>.jpg`）同步；备份含图像。文件为任意图像格式的 `<uuid><ext>`，包括 `.svg`（选择预设时复制的内置银行标志，v1.4.5）；格式不变 |
-| 备份 | `backups/backup_*.json` | 否 | 本地恢复捆绑；v2 捆绑引用去重后的图像 blob |
+| 本机备份 | `backups/timeline-v3/`、`backups/backup_*.json` | 否 | 恢复点及已有的独立备份包 |
 | 备份图像 blob | `backups/blobs/` | 否 | 内容寻址（`sha256`）、跨备份共享、引用计数 GC |
 | 端侧 AI 洞察 | `ai_insights.json` | 否 | 生成的洞察卡片的逐设备缓存（v1.5.0）；从不同步、备份或导出；可重建，因此不可读的文件读作空 |
 

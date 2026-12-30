@@ -48,6 +48,7 @@ class _WebDAVConfigPageState extends State<WebDAVConfigPage> {
   bool _testing = false;
   bool _syncing = false;
   bool _isConfigured = false;
+  bool _needsRecovery = false;
   bool _autoSync = false;
   WebDavPrivacyStatus _privacyStatus = WebDavPrivacyStatus.firstEnable;
 
@@ -80,6 +81,7 @@ class _WebDAVConfigPageState extends State<WebDAVConfigPage> {
   /// Notes: Internal helper used within this file only.
   Future<void> _loadConfig() async {
     final config = await WebDAVService.loadConfig();
+    _needsRecovery = await todoWorkspace.needsRecovery();
     _privacyStatus = await WebDavPrivacy.status(config?.isConfigured ?? false);
     if (!mounted) return;
     if (config != null) {
@@ -88,7 +90,7 @@ class _WebDAVConfigPageState extends State<WebDAVConfigPage> {
       _passController.text = config.password;
       _pathController.text = config.remotePath;
       _isConfigured = config.isConfigured;
-      _autoSync = config.autoSync;
+      _autoSync = todoWorkspace.state.value != null && config.autoSync;
     }
     if (mounted) setState(() => _loading = false);
   }
@@ -143,7 +145,9 @@ class _WebDAVConfigPageState extends State<WebDAVConfigPage> {
     await WebDAVService.saveConfig(config);
     _privacyStatus = await WebDavPrivacy.status(config.isConfigured);
     if (mounted) setState(() => _isConfigured = config.isConfigured);
-    if (config.isConfigured && config.autoSync) {
+    if (config.isConfigured &&
+        config.autoSync &&
+        todoWorkspace.state.value?.paused == false) {
       AutoSyncService.instance.requestSyncNow();
     }
     if (mounted) {
@@ -206,7 +210,7 @@ class _WebDAVConfigPageState extends State<WebDAVConfigPage> {
     AutoSyncService.instance.recordSyncResult(result);
     AutoSyncService.instance.notifyLocalDataChangedIfNeeded();
 
-    // Record conflicts are reviewed in the persistent v2 panel, including after restart.
+    // Record conflicts are reviewed in the sync panel, including after restart.
     if (result.hasConflicts && result.pending == null) return;
     if (result.hasConflicts) {
       final resolutions = await showDialog<Map<String, dynamic>>(
@@ -258,7 +262,7 @@ class _WebDAVConfigPageState extends State<WebDAVConfigPage> {
     }
   }
 
-  /// Purpose: Present a non-conflict sync/force result to the user.
+  /// Purpose: Present a non-conflict sync result to the user.
   /// Inputs: `result`.
   /// Returns: `Future<void>`.
   /// Side effects: Shows a dialog for failures/warnings or a snackbar on success.
@@ -281,105 +285,6 @@ class _WebDAVConfigPageState extends State<WebDAVConfigPage> {
     ScaffoldMessenger.of(
       context,
     ).showSnackBar(SnackBar(content: Text(l10n.settingsWebDAVSyncSuccess)));
-  }
-
-  /// Purpose: Confirm and run a force upload (local overwrites remote).
-  /// Inputs: None.
-  /// Returns: `Future<void>`.
-  /// Side effects: Overwrites remote data after user confirmation. Holds the
-  /// sync wake lock while the upload runs.
-  /// Notes: Internal helper used within this file only. The wake lock is
-  /// acquired only after the user confirms; it and the `_syncing` busy flag
-  /// are both reset in `finally`.
-  Future<void> _forceUpload() async {
-    if (!await WebDavPrivacy.ensure(context, _currentConfig)) return;
-    if (!mounted) return;
-    final l10n = AppLocalizations.of(context)!;
-    final confirmed = await _confirmForceAction(
-      title: l10n.settingsWebDAVForceUploadConfirmTitle,
-      body: l10n.settingsWebDAVForceUploadConfirmBody,
-      confirmLabel: l10n.settingsWebDAVForceUpload,
-    );
-    if (confirmed != true || !mounted) return;
-    setState(() => _syncing = true);
-    await SyncWakeLock.acquire();
-    SyncResult result;
-    try {
-      result = await WebDAVService.forceUpload(_currentConfig);
-    } finally {
-      await SyncWakeLock.release();
-      if (mounted) setState(() => _syncing = false);
-    }
-    if (!mounted) return;
-    AutoSyncService.instance.recordSyncResult(result);
-    AutoSyncService.instance.notifyLocalDataChangedIfNeeded();
-    await _showSyncResult(result);
-  }
-
-  /// Purpose: Confirm and run a force download (remote overwrites local).
-  /// Inputs: None.
-  /// Returns: `Future<void>`.
-  /// Side effects: Overwrites local data after user confirmation. Holds the
-  /// sync wake lock while the download runs.
-  /// Notes: Internal helper used within this file only. The wake lock is
-  /// acquired only after the user confirms; it and the `_syncing` busy flag
-  /// are both reset in `finally`.
-  Future<void> _forceDownload() async {
-    if (!await WebDavPrivacy.ensure(context, _currentConfig)) return;
-    if (!mounted) return;
-    final l10n = AppLocalizations.of(context)!;
-    final confirmed = await _confirmForceAction(
-      title: l10n.settingsWebDAVForceDownloadConfirmTitle,
-      body: l10n.settingsWebDAVForceDownloadConfirmBody,
-      confirmLabel: l10n.settingsWebDAVForceDownload,
-    );
-    if (confirmed != true || !mounted) return;
-    setState(() => _syncing = true);
-    await SyncWakeLock.acquire();
-    SyncResult result;
-    try {
-      result = await WebDAVService.forceDownload(_currentConfig);
-    } finally {
-      await SyncWakeLock.release();
-      if (mounted) setState(() => _syncing = false);
-    }
-    if (!mounted) return;
-    AutoSyncService.instance.recordSyncResult(result);
-    AutoSyncService.instance.notifyLocalDataChangedIfNeeded();
-    await _showSyncResult(result);
-  }
-
-  /// Purpose: Ask the user to confirm a destructive force upload/download.
-  /// Inputs: `title`, `body`, `confirmLabel`.
-  /// Returns: `Future<bool?>` — true when confirmed.
-  /// Side effects: Opens a modal dialog.
-  /// Notes: Internal helper used within this file only.
-  Future<bool?> _confirmForceAction({
-    required String title,
-    required String body,
-    required String confirmLabel,
-  }) {
-    return showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(title),
-        content: Text(body),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text(AppLocalizations.of(ctx)!.commonCancel),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: Theme.of(ctx).colorScheme.error,
-              foregroundColor: Theme.of(ctx).colorScheme.onError,
-            ),
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: Text(confirmLabel),
-          ),
-        ],
-      ),
-    );
   }
 
   /// Purpose: Map a sync progress snapshot to a localized status line.
@@ -641,19 +546,20 @@ class _WebDAVConfigPageState extends State<WebDAVConfigPage> {
                   const SizedBox(height: 12),
 
                   if (_isConfigured) ...[
-                    MyAppsWebDavStatus(
-                      status: AutoSyncService.instance.status,
-                      automatic:
-                          _autoSync &&
-                          _privacyStatus != WebDavPrivacyStatus.syncPaused,
-                      pending: l10n.syncPending,
-                      uncertain: l10n.syncUncertain,
-                      retry: l10n.syncRetry,
-                      conflict: l10n.settingsWebDAVAutoSyncConflict,
-                      failed: l10n.settingsWebDAVSyncFailed,
-                      lastSuccess: l10n.settingsWebDAVLastSuccess,
-                      warnings: l10n.settingsWebDAVSyncImageWarnings,
-                    ),
+                    if (todoWorkspace.state.value != null)
+                      MyAppsWebDavStatus(
+                        status: AutoSyncService.instance.status,
+                        automatic:
+                            _autoSync &&
+                            _privacyStatus != WebDavPrivacyStatus.syncPaused,
+                        pending: l10n.syncPending,
+                        uncertain: l10n.syncUncertain,
+                        retry: l10n.syncRetry,
+                        conflict: l10n.settingsWebDAVAutoSyncConflict,
+                        failed: l10n.settingsWebDAVSyncFailed,
+                        lastSuccess: l10n.settingsWebDAVLastSuccess,
+                        warnings: l10n.settingsWebDAVSyncImageWarnings,
+                      ),
                     ValueListenableBuilder<SyncProgress>(
                       valueListenable: WebDAVService.progress,
                       builder: (context, progress, _) {
@@ -677,28 +583,21 @@ class _WebDAVConfigPageState extends State<WebDAVConfigPage> {
                         );
                       },
                     ),
-                    if (todoWorkspace.state.value?.paused != true)
+                    if (todoWorkspace.state.value?.paused == false ||
+                        _needsRecovery)
                       MyAppsWebDavSyncActions(
-                        allowForce: todoWorkspace.state.value == null,
                         syncing: _syncing,
-                        syncLabel: AppLocalizations.of(
-                          context,
-                        )!.settingsWebDAVSyncNow,
-                        syncingLabel: AppLocalizations.of(
-                          context,
-                        )!.settingsWebDAVSyncing,
-                        uploadLabel: AppLocalizations.of(
-                          context,
-                        )!.settingsWebDAVForceUpload,
-                        downloadLabel: AppLocalizations.of(
-                          context,
-                        )!.settingsWebDAVForceDownload,
-                        onSync: _syncNow,
-                        onUpload: _forceUpload,
-                        onDownload: _forceDownload,
+                        syncLabel: _needsRecovery
+                            ? l10n.replicaResume
+                            : l10n.settingsWebDAVSyncNow,
+                        syncingLabel: l10n.settingsWebDAVSyncing,
+                        onSync: () async {
+                          await _syncNow();
+                          if (mounted && _needsRecovery) await _loadConfig();
+                        },
                       ),
                     const SizedBox(height: 12),
-                    if (todoWorkspace.state.value?.paused != true)
+                    if (todoWorkspace.state.value?.paused == false)
                       MyAppsWebDavAutoSync(
                         title: AppLocalizations.of(
                           context,

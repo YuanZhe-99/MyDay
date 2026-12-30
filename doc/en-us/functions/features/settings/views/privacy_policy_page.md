@@ -1,5 +1,7 @@
 # lib/features/settings/views/privacy_policy_page.dart
 
+The notice covers the temporary server check, the selected cloud folder and on-device backup history. Backup history stays out of WebDAV.
+
 The four policy translations describe the selected WebDAV server, folder creation and temporary test file retries during v2 setup.
 
 A single static page showing MyDay's in-app privacy policy, translated into English, Simplified

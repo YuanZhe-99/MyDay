@@ -2018,42 +2018,6 @@ abstract class AppLocalizations {
   /// **'Sync completed, but {count} image(s) failed to transfer'**
   String settingsWebDAVSyncImageWarnings(int count);
 
-  /// No description provided for @settingsWebDAVForceUpload.
-  ///
-  /// In en, this message translates to:
-  /// **'Force Upload'**
-  String get settingsWebDAVForceUpload;
-
-  /// No description provided for @settingsWebDAVForceDownload.
-  ///
-  /// In en, this message translates to:
-  /// **'Force Download'**
-  String get settingsWebDAVForceDownload;
-
-  /// No description provided for @settingsWebDAVForceUploadConfirmTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Force upload?'**
-  String get settingsWebDAVForceUploadConfirmTitle;
-
-  /// No description provided for @settingsWebDAVForceUploadConfirmBody.
-  ///
-  /// In en, this message translates to:
-  /// **'This will overwrite all remote data and images with your local copies. Remote changes since the last sync will be lost.'**
-  String get settingsWebDAVForceUploadConfirmBody;
-
-  /// No description provided for @settingsWebDAVForceDownloadConfirmTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Force download?'**
-  String get settingsWebDAVForceDownloadConfirmTitle;
-
-  /// No description provided for @settingsWebDAVForceDownloadConfirmBody.
-  ///
-  /// In en, this message translates to:
-  /// **'This will replace all local data and images with the remote copies. Local changes since the last sync will be lost.'**
-  String get settingsWebDAVForceDownloadConfirmBody;
-
   /// No description provided for @syncPhaseConnecting.
   ///
   /// In en, this message translates to:
@@ -2330,12 +2294,6 @@ abstract class AppLocalizations {
   /// **'Import'**
   String get settingsImportSection;
 
-  /// No description provided for @settingsExportFullBackup.
-  ///
-  /// In en, this message translates to:
-  /// **'Full backup of all data'**
-  String get settingsExportFullBackup;
-
   /// No description provided for @settingsExportJSONPlaintext.
   ///
   /// In en, this message translates to:
@@ -2347,12 +2305,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Finance transactions as plaintext'**
   String get settingsExportCSVPlaintext;
-
-  /// No description provided for @settingsImportRestore.
-  ///
-  /// In en, this message translates to:
-  /// **'Restore from ZIP or JSON backup'**
-  String get settingsImportRestore;
 
   /// No description provided for @settingsImportData.
   ///
@@ -2903,7 +2855,7 @@ abstract class AppLocalizations {
   /// No description provided for @backupLocalOnlyNote.
   ///
   /// In en, this message translates to:
-  /// **'Recovery points stay on this device. WebDAV sync only transfers current data.'**
+  /// **'Backups stay on this device. Each backup saves only changes and can restore your data to that time.'**
   String get backupLocalOnlyNote;
 
   /// No description provided for @backupLatest.
@@ -2911,12 +2863,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Latest backup'**
   String get backupLatest;
-
-  /// No description provided for @backupFull.
-  ///
-  /// In en, this message translates to:
-  /// **'Full backup'**
-  String get backupFull;
 
   /// No description provided for @backupProtection.
   ///
@@ -2945,25 +2891,31 @@ abstract class AppLocalizations {
   /// No description provided for @replicaTitle.
   ///
   /// In en, this message translates to:
-  /// **'WebDAV v2 · Incremental sync'**
+  /// **'Sync settings'**
   String get replicaTitle;
 
   /// No description provided for @replicaIntro.
   ///
   /// In en, this message translates to:
-  /// **'Sync only changed records and images. Check the server before switching this device.'**
+  /// **'Check the server and review your data before the first sync.'**
   String get replicaIntro;
 
   /// No description provided for @replicaConfigure.
   ///
   /// In en, this message translates to:
-  /// **'Save your WebDAV connection first. Keep the original folder path.'**
+  /// **'Save your WebDAV connection to set up sync.'**
   String get replicaConfigure;
+
+  /// No description provided for @replicaResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish previous sync'**
+  String get replicaResume;
 
   /// No description provided for @replicaStart.
   ///
   /// In en, this message translates to:
-  /// **'Set up v2'**
+  /// **'Set up sync'**
   String get replicaStart;
 
   /// No description provided for @replicaCheck.
@@ -2975,37 +2927,37 @@ abstract class AppLocalizations {
   /// No description provided for @replicaDisclosure.
   ///
   /// In en, this message translates to:
-  /// **'Check this location with temporary test files. After you confirm, this device will use SQLite. Its old local files stay in place. Older apps cannot see new edits. The server can read synced data. Use HTTPS.'**
+  /// **'The app will check the folder below using temporary files. After you confirm, it will keep the original files and store records in SQLite on this device. The server can read synced data. Use HTTPS.'**
   String get replicaDisclosure;
 
   /// No description provided for @replicaLocalSource.
   ///
   /// In en, this message translates to:
-  /// **'Use this device and skip the old cloud data'**
+  /// **'Use data on this device'**
   String get replicaLocalSource;
 
   /// No description provided for @replicaLegacySource.
   ///
   /// In en, this message translates to:
-  /// **'Preview data from the old cloud folder'**
+  /// **'Preview files in the cloud folder'**
   String get replicaLegacySource;
 
   /// No description provided for @replicaChoose.
   ///
   /// In en, this message translates to:
-  /// **'This folder has no v2 library. Choose the initial data once. Pause editing on older devices before importing old cloud data.'**
+  /// **'Choose the initial data for this library. Use this device to skip importing cloud files. Pause edits on other devices before importing.'**
   String get replicaChoose;
 
   /// No description provided for @replicaJoin.
   ///
   /// In en, this message translates to:
-  /// **'Join the existing v2 library'**
+  /// **'Join the existing library'**
   String get replicaJoin;
 
   /// No description provided for @replicaInitialize.
   ///
   /// In en, this message translates to:
-  /// **'Create the first v2 library here'**
+  /// **'Create a library here'**
   String get replicaInitialize;
 
   /// No description provided for @replicaReview.
@@ -3017,19 +2969,19 @@ abstract class AppLocalizations {
   /// No description provided for @replicaReviewHint.
   ///
   /// In en, this message translates to:
-  /// **'Expand a row to compare. When joining or importing, cloud values are selected by default. Choose any local changes to keep. Original files stay on this device. Automatic sync starts off.'**
+  /// **'Expand an entry to compare. Cloud data is selected by default. Select the changes to keep from this device. Original files stay on this device. Auto-sync starts off.'**
   String get replicaReviewHint;
 
   /// No description provided for @replicaActivate.
   ///
   /// In en, this message translates to:
-  /// **'Confirm and switch to v2'**
+  /// **'Confirm and start sync'**
   String get replicaActivate;
 
   /// No description provided for @replicaReady.
   ///
   /// In en, this message translates to:
-  /// **'This device uses v2. Keep the current server, account and folder.'**
+  /// **'Sync is set up. Keep the current server, account and folder.'**
   String get replicaReady;
 
   /// No description provided for @replicaPending.
@@ -3155,7 +3107,7 @@ abstract class AppLocalizations {
   /// No description provided for @replicaReconnect.
   ///
   /// In en, this message translates to:
-  /// **'Reconnect to the original server, account and folder. Local v2 data stays on this device.'**
+  /// **'Reconnect to the original server, account and folder. Your data stays on this device.'**
   String get replicaReconnect;
 
   /// No description provided for @replicaWorking.
@@ -3179,7 +3131,7 @@ abstract class AppLocalizations {
   /// No description provided for @replicaInstall.
   ///
   /// In en, this message translates to:
-  /// **'Switching local storage'**
+  /// **'Saving the library on this device'**
   String get replicaInstall;
 
   /// No description provided for @replicaRefresh.
@@ -3203,13 +3155,13 @@ abstract class AppLocalizations {
   /// No description provided for @replicaLegacyConflict.
   ///
   /// In en, this message translates to:
-  /// **'There are unresolved changes from file sync. Close setup, choose Sync now and review each conflict.'**
+  /// **'Close setup and select Finish previous sync to review unresolved conflicts.'**
   String get replicaLegacyConflict;
 
   /// No description provided for @replicaLegacyUncertain.
   ///
   /// In en, this message translates to:
-  /// **'A previous upload is unconfirmed. Close setup and use Sync now on the original account and folder to check it.'**
+  /// **'A previous upload needs verification. Close setup and select Finish previous sync using the original account and folder.'**
   String get replicaLegacyUncertain;
 
   /// No description provided for @replicaLocalChanged.
@@ -3227,13 +3179,13 @@ abstract class AppLocalizations {
   /// No description provided for @replicaLegacyBusy.
   ///
   /// In en, this message translates to:
-  /// **'The old cloud folder is locked. Let the old client finish syncing, then preview it again.'**
+  /// **'The cloud folder is locked. Wait for other devices to finish syncing and try again.'**
   String get replicaLegacyBusy;
 
   /// No description provided for @replicaLegacyEmpty.
   ///
   /// In en, this message translates to:
-  /// **'No old data was found here. Check the folder, or use this device if it has everything you need.'**
+  /// **'No files to import here. Check the folder or use this device if its data is complete.'**
   String get replicaLegacyEmpty;
 
   /// No description provided for @replicaReconcile.
@@ -3245,7 +3197,7 @@ abstract class AppLocalizations {
   /// No description provided for @replicaLocalReview.
   ///
   /// In en, this message translates to:
-  /// **'Confirm to upload these records and images to the folder shown above and switch this device to SQLite. The original files stay on this device. Auto-sync starts off.'**
+  /// **'Confirm to upload these records and images to the folder above. Original files stay on this device. Auto-sync starts off.'**
   String get replicaLocalReview;
 
   /// No description provided for @replicaSource.
@@ -3253,12 +3205,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose initial data'**
   String get replicaSource;
-
-  /// No description provided for @backupIncrementalFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Incremental backup failed. Turn off Incremental backup and create a full backup first. Then check the data and linked images.'**
-  String get backupIncrementalFailed;
 
   /// No description provided for @replicaImages.
   ///
@@ -3359,7 +3305,7 @@ abstract class AppLocalizations {
   /// No description provided for @backupFailed.
   ///
   /// In en, this message translates to:
-  /// **'Backup failed'**
+  /// **'Backup failed. Check available space, records and linked images, then try again.'**
   String get backupFailed;
 
   /// No description provided for @backupRestore.
@@ -3419,7 +3365,7 @@ abstract class AppLocalizations {
   /// No description provided for @backupDeleteConfirmDesc.
   ///
   /// In en, this message translates to:
-  /// **'This backup will be permanently deleted. This cannot be undone.'**
+  /// **'Permanently delete this backup? Any data needed by later backups will be merged into them. Other backups will still be available.'**
   String get backupDeleteConfirmDesc;
 
   /// No description provided for @backupModuleTodo.
@@ -3458,18 +3404,6 @@ abstract class AppLocalizations {
   /// **'Local backups and recovery points'**
   String get backupSubtitle;
 
-  /// No description provided for @backupIncremental.
-  ///
-  /// In en, this message translates to:
-  /// **'Incremental backup'**
-  String get backupIncremental;
-
-  /// No description provided for @backupIncrementalHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'Save changes and referenced images. Keep the entire timeline-v3 folder together. Older versions cannot open these recovery points.'**
-  String get backupIncrementalHelp;
-
   /// No description provided for @backupCorrupt.
   ///
   /// In en, this message translates to:
@@ -3479,32 +3413,8 @@ abstract class AppLocalizations {
   /// No description provided for @backupRestoredSyncDisabled.
   ///
   /// In en, this message translates to:
-  /// **'Backup restored. Auto-sync has been disabled to protect the restored data.'**
+  /// **'Backup restored. Review the data, then allow sync in WebDAV settings.'**
   String get backupRestoredSyncDisabled;
-
-  /// No description provided for @backupForceUploadPrompt.
-  ///
-  /// In en, this message translates to:
-  /// **'Upload the restored data to WebDAV now? The remote data will be overwritten with the restored local data.'**
-  String get backupForceUploadPrompt;
-
-  /// No description provided for @backupForceUploadSkip.
-  ///
-  /// In en, this message translates to:
-  /// **'Not now'**
-  String get backupForceUploadSkip;
-
-  /// No description provided for @backupForceUploadDone.
-  ///
-  /// In en, this message translates to:
-  /// **'Force upload completed'**
-  String get backupForceUploadDone;
-
-  /// No description provided for @backupForceUploadFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Force upload failed'**
-  String get backupForceUploadFailed;
 
   /// No description provided for @intimacyRecordCount.
   ///
