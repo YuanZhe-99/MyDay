@@ -1,5 +1,8 @@
 # lib/shared/services/webdav_service.dart
 
+`SyncResult` 继承 `AutoSyncResult`。手动与自动同步均向调度器传递重试延迟、错误类别、结果不明的
+写入标记和警告，并保留带类型的冲突信息。
+
 **共享引擎的门面。** WebDAV 传输、上传锁生命周期、合并管线、`.sync_base` 快照和引用图像同步移到 `myapps_data` 包（`lib/src/webdav/sync_engine.dart` 等）。本文件从 2291 行缩到约 240 行并保留每个公共名称和签名，因此调用点、冲突对话框和既有测试不变。
 
 五个数据文件——和 MyDay 的三个特例——在 [`../../app/data_modules.md`](../../app/data_modules.md) 描述一次；硬编码 `_dataFileNames` 列表已消失。
@@ -23,7 +26,7 @@
 
 从包以原名重新导出：`WebDAVConfig`、`WebDAVUploadLock`、`RemoteFile`、`RemoteFileStatus`。
 
-**对账：** `grep -c 'Purpose:' lib/shared/services/webdav_service.dart` 报告 15 对 12 行。一个是第 1 行**文件级**库注释。剩余 14 个中，`SyncResult` 和 `PendingSync` 行各覆盖自己的构造函数加一个 getter，私有 `_toSyncResult` 转换器在 [`sync`](#sync) 条目内描述而非有自己的行。
+表中 12 行对应 14 个 `Purpose:` 块。`SyncResult` 继承同步状态，`_toSyncResult` 在 `sync` 条目内说明。
 
 ## 文档
 

@@ -35,15 +35,11 @@ worked cross-module conflict example that ends up back at this page's `SyncConfl
 | `_confirmForceAction` | method (`_WebDAVConfigPageState`) | B | Show the shared destructive-confirmation dialog for force upload/download. |
 | `_progressText` | method (`_WebDAVConfigPageState`) | B | Map a `SyncProgress` phase to a localized status line. |
 | `_showSyncDialog` | method (`_WebDAVConfigPageState`) | B | Show a scrollable dialog for a long sync message. |
-| [`_syncStatusText`](#syncstatustext) | method (`_WebDAVConfigPageState`) | A | Build the auto-sync health summary line (failure/conflict/last-success/none). |
 | `_disconnect` | method (`_WebDAVConfigPageState`) | B | Clear the saved WebDAV config and reset the form. |
 | `_fillNextcloud` | method (`_WebDAVConfigPageState`) | B | Fill the server URL/path fields with a Nextcloud WebDAV preset. |
 | `build` | method (`_WebDAVConfigPageState`) | B | Build the WebDAV config page's widget subtree for the current state. |
 
-**Reconciliation:** `grep -c 'Purpose:' lib/shared/views/webdav_config_page.dart` returns 20. All 20
-blocks document real declarations — no misattached blocks and no undocumented real declarations were
-found. The `_urlController`/`_userController`/`_passController`/`_pathController` and boolean state
-fields have no `Purpose:` block, consistent with them being state, not functions.
+The declaration table covers 19 entries. In narrow panes the preset label can wrap and the connection actions stack vertically.
 
 ## Documentation
 
@@ -213,42 +209,9 @@ fields have no `Purpose:` block, consistent with them being state, not functions
   page still holds the local screen wake lock and the `_syncing` busy flag identically for both
   operations, since both are long-running foreground transfers from the user's point of view.
 
-### `String? _syncStatusText()` <a id="syncstatustext"></a>
-- **Kind:** method of `_WebDAVConfigPageState`
-- **Source:** `lib/shared/views/webdav_config_page.dart` (line 406)
-- **Purpose:** Build the one-line auto-sync health summary shown above the sync controls,
-  distinguishing a genuine two-sided conflict from an ordinary failure, and falling back to the last
-  success time when there's no error at all.
-- **Inputs:** None (reads `AutoSyncService.instance.lastError`/`hasPendingConflicts`/
-  `lastSuccessAt`).
-- **Returns:** `String?` — `null` when there is nothing to show (no error and no recorded success
-  yet).
-- **Side effects:** None.
-- **Algorithm:**
-  1. If `lastError != null`: return a conflict-labeled string if `hasPendingConflicts`, otherwise a
-     failure-labeled string — both include the raw error text.
-  2. Else if `lastSuccessAt != null`: return a "last success at `<local time>`" string.
-  3. Else return `null`.
-- **Usage:**
-  ```dart
-  if (_isConfigured) ...[
-    if (_syncStatusText() != null) ...[
-      Card(
-        color: AutoSyncService.instance.lastError == null
-            ? theme.colorScheme.surfaceContainerHighest
-            : theme.colorScheme.errorContainer,
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Text(_syncStatusText()!, ...),
-        ),
-      ),
-  ```
-- **Notes:** Checking `hasPendingConflicts` before falling back to a generic failure message is what
-  keeps a genuine two-sided conflict from being reported as an indistinguishable "sync failed" —
-  per [WebDAV Sync](../../../sync.md#auto-sync-triggers), "failures are never silently swallowed;
-  conflicts are never auto-resolved by LWW in the background," and this is the method that surfaces
-  that distinction in the UI. `build` calls this getter-like method twice (once to check for `null`,
-  once to render), so it is not cached between those two calls.
+### Sync status <a id="syncstatustext"></a>
+
+`MyAppsWebDavStatus` reads `AutoSyncService.instance.status`. It prioritizes conflicts, uncertain uploads and pending edits while retaining the last successful time. A future retry is shown in local time when automatic sync is enabled and authorized.
 
 ## Related pages
 

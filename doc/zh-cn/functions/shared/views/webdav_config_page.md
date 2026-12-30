@@ -25,12 +25,11 @@ WebDAV 同步屏：服务器/凭据/远程路径字段、测试连接、手动�
 | `_confirmForceAction` | 方法（`_WebDAVConfigPageState`） | B | 为强制上传/下载显示共享破坏性确认对话框。 |
 | `_progressText` | 方法（`_WebDAVConfigPageState`） | B | 把 `SyncProgress` 阶段映射为本地化状态行。 |
 | `_showSyncDialog` | 方法（`_WebDAVConfigPageState`） | B | 为长同步消息显示可滚动对话框。 |
-| [`_syncStatusText`](#syncstatustext) | 方法（`_WebDAVConfigPageState`） | A | 构建自动同步健康摘要行（失败/冲突/上次成功/无）。 |
 | `_disconnect` | 方法（`_WebDAVConfigPageState`） | B | 清除保存 WebDAV 配置并重置表单。 |
 | `_fillNextcloud` | 方法（`_WebDAVConfigPageState`） | B | 用 Nextcloud WebDAV 预设填充服务器 URL/路径字段。 |
 | `build` | 方法（`_WebDAVConfigPageState`） | B | 为当前状态构建 WebDAV 配置页组件子树。 |
 
-**对账：** `grep -c 'Purpose:' lib/shared/views/webdav_config_page.dart` 返回 20。20 个块都文档化真实声明——未发现错附块和未文档化真实声明。`_urlController`/`_userController`/`_passController`/`_pathController` 和布尔状态字段无 `Purpose:` 块，与它们是状态而非函数一致。
+下表记录 19 个声明。窄屏下预设按钮可换行，测试连接与保存按钮纵向排列。
 
 ## 文档
 
@@ -145,32 +144,9 @@ WebDAV 同步屏：服务器/凭据/远程路径字段、测试连接、手动�
   ```
 - **备注：** 与 `WebDAVService.forceUpload` 不同，`forceDownload` 不取远程锁（它只下载）——见 [WebDAV 同步 — 重试心跳与唤醒锁](../../../sync.md#retry-heartbeat-and-wake-lock)——但本页对两个操作仍以相同方式持有本地屏幕唤醒锁和 `_syncing` 忙标志，因为从用户角度看两者都是长时间前台传输。
 
-### `String? _syncStatusText()` <a id="syncstatustext"></a>
-- **种类：** `_WebDAVConfigPageState` 的方法
-- **来源：** `lib/shared/views/webdav_config_page.dart`（第 406 行）
-- **用途：** 构建同步控件上方显示的单行自动同步健康摘要，区分真实双向冲突与普通失败，完全无错误时回退上次成功时间。
-- **输入：** 无（读取 `AutoSyncService.instance.lastError`/`hasPendingConflicts`/`lastSuccessAt`）。
-- **返回：** `String?` — 无可显示（无错误且尚无记录成功）时 `null`。
-- **副作用：** 无。
-- **算法：**
-  1. `lastError != null` 时：`hasPendingConflicts` 则返回冲突标签字符串，否则失败标签字符串——都包含原始错误文本。
-  2. 否则 `lastSuccessAt != null` 时返回"上次成功于 `<本地时间>`"字符串。
-  3. 否则返回 `null`。
-- **用法：**
-  ```dart
-  if (_isConfigured) ...[
-    if (_syncStatusText() != null) ...[
-      Card(
-        color: AutoSyncService.instance.lastError == null
-            ? theme.colorScheme.surfaceContainerHighest
-            : theme.colorScheme.errorContainer,
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Text(_syncStatusText()!, ...),
-        ),
-      ),
-  ```
-- **备注：** 回退通用失败消息前检查 `hasPendingConflicts` 正是让真实双向冲突不被报告成无法区分的"同步失败"的东西——按 [WebDAV 同步 — 自动同步触发器](../../../sync.md#auto-sync-triggers)，"失败绝不被静默吞掉；冲突绝不在后台被 LWW 自动解决"，此方法正是 UI 中浮出那个区分的东西。`build` 两次调用这个 getter 式方法（一次检查 `null`、一次渲染），因此它不在这两次调用间缓存。
+### 同步状态 <a id="syncstatustext"></a>
+
+`MyAppsWebDavStatus` 读取 `AutoSyncService.instance.status`，优先展示冲突、尚未确认的上传和待同步修改，保留上次成功时间。自动同步开启且未暂停时还会显示下次重试的本机时间。
 
 ## 相关页面
 

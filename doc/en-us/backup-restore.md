@@ -5,6 +5,14 @@ P3 shared profile ownership and adapters: [shared-ui.md](shared-ui.md). Existing
 Primary source: the "Backup, Import, Export, and Images" section of `AGENTS.md`, cross-checked
 against `lib/shared/services/backup_service.dart` (skimmed for the blob GC mechanism).
 
+## Incremental recovery points
+
+The page shows the most recent available backup above a timeline grouped by local date. When both formats exist, filter by full or incremental backups. Use the menu beside an entry to restore or delete it. The confirmation displays the selected time and explains that automatic sync pauses. A shield identifies a new point saved before restoration.
+
+Enable **Incremental backup** on the backup page to use format 3 for new manual and daily backups. The first point captures the registered modules and referenced images. Subsequent points store changed records and reuse existing images. Unchanged data reuses the latest point. The size shown covers the new segment and manifest. Keep the entire `backups/timeline-v3/` folder together. It stays out of WebDAV and ZIP transfers.
+
+Both formats remain selectable after changing the switch. Restoration validates the chain and protects the current modules before replacement. The live file store still requires reading each module during capture. The reminder service continues to control the daily schedule.
+
 ## Backup format v2
 
 `BackupService` manages manual backups, a daily auto-backup, retention, and module-selective

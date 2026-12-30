@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:myapps_widget/myapps_widget.dart' show WidgetAction;
 import 'package:wakelock_plus/wakelock_plus.dart';

@@ -1,5 +1,9 @@
 # WebDAV 同步
 
+`TodoStorageAdapter` 跨重启保存待同步代次。手动和自动结果均保留警告、失败类别、结果不明的写入
+和 `Retry-After`。现有文件同步继续使用应用根目录。独立记录转换器只操作明确选择的候选库。
+新协议在所选根目录下预留 `v2/`，默认路径为 `/MyDay/v2/`。启动应用不会迁移已有数据。
+
 P3 公共资料实现与适配见 [shared-ui.md](shared-ui.md)，格式和模块顺序保持不变。
 
 WebDAV 同步是逐记录三方合并，不是整文件替换。合并步骤背后的引擎单独文档化于 [三方合并](algorithms/three-way-merge.md)；本页覆盖端到端流程、重试/心跳/唤醒锁行为、逐文件错误处理和自动同步触发。主要来源：`AGENTS.md` 的"WebDAV 同步"一节，对照 `lib/shared/services/webdav_service.dart` 和 `lib/shared/services/sync_merge.dart` 交叉核对。
@@ -82,7 +86,7 @@ for (final c in recordConflicts) {
 - **周期计时器：** 进程存活期间每 15 分钟。
 - **保存/启用完全配置的自动同步 WebDAV 设置：** 经 `requestSyncNow()` 立即同步。
 
-自动同步在内存中记录最近的成功、失败或待定冲突状态，并在设置和 WebDAV 页面浮出。失败绝不静默吞掉；冲突绝不在后台被 LWW 自动解决。`_trySync` 持有实例级 `_syncing` 守卫，使重叠触发（计时器/恢复/防抖）被静默跳过，而不是浮出虚假的"同步已在进行中"失败横幅。`notifySaved()` 在 `start()` 之前被忽略，使早期存储写入不可能在服务观察应用生命周期前安排同步。
+调度器从 `.sync_base/sync_state.json` 恢复待同步修改、最近同步状态和重试时间，同时读取待处理冲突。WebDAV 页面仅展示状态摘要，不显示原始错误或凭据。并发触发会合并，同步期间保存的修改会安排后续同步。冲突仍需用户确认。移动系统挂起时，定时操作可能延后至应用恢复。
 
 ## 桌面小组件点击
 

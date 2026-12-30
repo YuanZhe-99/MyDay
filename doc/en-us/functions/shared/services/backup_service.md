@@ -5,9 +5,7 @@ reference-counted GC, retention, and v1/v2 restore moved to the `myapps_data` pa
 (`lib/src/backup/backup_engine.dart`). This file kept every public name and signature, so the
 existing tests run unmodified.
 
-The backup format is unchanged: `backups/backup_<yyyyMMdd_HHmmss>.json` bundles holding
-`_backupFormat`, one raw JSON string per module, and `_imageRefs` pointing at
-`backups/blobs/<sha256><ext>`. Legacy v1 bundles with inline base64 `_images` remain restorable.
+The default v2 bundles retain content-addressed images, and inline v1 images remain readable. With incremental backups enabled, new points use `backups/timeline-v3/`. Unchanged data reuses the last point. See [Backup and restore](../../../backup-restore.md).
 
 **MyDay-specific:** the daily auto-backup is driven by `ReminderService`'s 30-second loop, **not** by
 the auto-sync scheduler. See [`auto_sync_service.md`](auto_sync_service.md).
@@ -19,20 +17,21 @@ the auto-sync scheduler. See [`auto_sync_service.md`](auto_sync_service.md).
 | [`appDirProvider`](#appdirprovider) | static field | A | Test seam redirecting all backup I/O. |
 | [`modules`](#modules) | static field | A | File name to backup module key, derived from the registry. |
 | [`autoBackupEnabled`](#settings) | static getter/setter | A | Whether the daily auto-backup runs. |
+| `incremental` | static getter/setter | A | Select incremental points for new manual and daily backups. |
 | [`retentionDays`](#settings) | static getter/setter | A | Days to keep backups; 0 keeps forever. |
-| [`loadSettings()`](#settings) | static method | A | Read both settings from `storage_config.json`. |
-| [`saveSettings()`](#settings) | static method | A | Persist both settings. |
-| [`createBackup()`](#createbackup) | static method | A | Write a v2 bundle plus any new blobs. |
+| [`loadSettings()`](#settings) | static method | A | Read backup settings from `storage_config.json`. |
+| [`saveSettings()`](#settings) | static method | A | Persist backup settings. |
+| [`createBackup()`](#createbackup) | static method | A | Create a full backup or an incremental point. |
 | [`runAutoBackupIfNeeded()`](#runautobackupifneeded) | static method | A | Take the once-per-day backup when due. |
-| [`listBackups()`](#listbackups) | static method | A | List bundles newest first, flagging corrupt ones. |
+| [`listBackups()`](#listbackups) | static method | A | List both formats newest first and flag corrupt entries. |
 | [`getBackupModules(file)`](#getbackupmodules) | static method | A | Module ids a bundle contains. |
 | [`restoreBackup(file, {moduleKeys})`](#restorebackup) | static method | A | Validate-then-restore a bundle. |
-| [`deleteBackup(file)`](#deletebackup) | static method | A | Delete a bundle, then GC orphaned blobs. |
+| [`deleteBackup(file)`](#deletebackup) | static method | A | Remove the selected backup and preserve shared dependencies. |
 
-Re-exported with unchanged shapes: `BackupInfo{file, date, sizeBytes, corrupt}` and
+Re-exported types include `BackupInfo{file, date, sizeBytes, corrupt, changedRecords, beforeRestore}` and
 `RestoreResult{ok, wroteAnything, missingImages}`.
 
-**Reconciliation:** `grep -c 'Purpose:' lib/shared/services/backup_service.dart` reports 11. One of those is the **file-level** library comment on line 1, not a declaration, leaving 10 documented declarations; the table has 12 rows because `autoBackupEnabled` and `retentionDays` are listed as getter/setter pairs. Net: 12 rows over 10 `Purpose:`-carrying declarations plus the two paired accessors.
+The 13 table rows group property getters and setters by preference.
 
 ## Documentation
 
@@ -42,23 +41,18 @@ Re-exported with unchanged shapes: `BackupInfo{file, date, sizeBytes, corrupt}` 
   swaps the provider between cases still takes effect on the already-built engine.
 
 ### `modules` <a id="modules"></a>
-- **Purpose:** Maps data-file name to backup module key for the five modules.
+- **Purpose:** Maps data-file name to backup module key for all registered modules.
 - **Notes:** Derived from the module registry — one of the five hardcoded copies of the file list
   that the extraction removed.
 
 ### Settings: `autoBackupEnabled`, `retentionDays`, `loadSettings()`, `saveSettings()` <a id="settings"></a>
-- **Side effects:** `storage_config.json`, under the unchanged keys `autoBackupEnabled` and
-  `backupRetentionDays`. Unrelated keys are preserved.
+`storage_config.json` stores `autoBackupEnabled`, `backupRetentionDays` and the optional `incrementalBackupEnabled`. Other keys are preserved.
 
 ### `createBackup()` <a id="createbackup"></a>
-- **Returns:** `Future<File?>` — the bundle, or null on failure.
-- **Side effects:** Writes the bundle, dedupes image blobs by sha256, then runs retention cleanup and
-  blob GC.
+Returns a `Future<File?>` containing a bundle or a point manifest. Failure returns `null`. Image content is deduplicated.
 
 ### `runAutoBackupIfNeeded()` <a id="runautobackupifneeded"></a>
-- **Notes:** No-op when `autoBackupEnabled` is false. Re-entrancy guarded. "Already backed up today"
-  is decided by scanning bundle file names, so a corrupt bundle does not count and the day retries.
-  Called from `ReminderService`'s 30-second loop.
+`ReminderService` checks both formats for a usable backup today when enabled. Overlapping calls are skipped. A failed attempt can retry on the next trigger.
 
 ### `listBackups()` <a id="listbackups"></a>
 - **Notes:** Bundles at or below 4 MiB are parsed to compute validity and referenced-blob sizes;

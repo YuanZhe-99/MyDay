@@ -1,7 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:myapps_data/myapps_data.dart'
     show
         MyAppsWebDavSettings,
+        MyAppsWebDavStatus,
         MyAppsWebDavAutoSync,
         MyAppsWebDavConnectionActions,
         MyAppsWebDavSyncActions,
@@ -420,24 +421,6 @@ class _WebDAVConfigPageState extends State<WebDAVConfigPage> {
     );
   }
 
-  /// Purpose: Build a short sync health summary for display.
-  /// Inputs: None.
-  /// Returns: `String?`.
-  /// Side effects: None.
-  /// Notes: Internal helper used within this file only.
-  String? _syncStatusText() {
-    final service = AutoSyncService.instance;
-    if (service.lastError != null) {
-      return service.hasPendingConflicts
-          ? '${AppLocalizations.of(context)!.settingsWebDAVAutoSyncConflict}: ${service.lastError}'
-          : '${AppLocalizations.of(context)!.settingsWebDAVAutoSyncFailed}: ${service.lastError}';
-    }
-    if (service.lastSuccessAt != null) {
-      return '${AppLocalizations.of(context)!.settingsWebDAVLastSuccess}: ${service.lastSuccessAt!.toLocal()}';
-    }
-    return null;
-  }
-
   /// Purpose: Provide the internal disconnect helper for this file.
   /// Inputs: None.
   /// Returns: `Future<void>`.
@@ -499,7 +482,7 @@ class _WebDAVConfigPageState extends State<WebDAVConfigPage> {
                 padding: navBarAwarePadding(context, const EdgeInsets.all(16)),
                 children: [
                   // Presets
-                  Row(
+                  Wrap(
                     children: [
                       OutlinedButton.icon(
                         onPressed: _fillNextcloud,
@@ -561,25 +544,19 @@ class _WebDAVConfigPageState extends State<WebDAVConfigPage> {
                   const SizedBox(height: 12),
 
                   if (_isConfigured) ...[
-                    if (_syncStatusText() != null) ...[
-                      Card(
-                        color: AutoSyncService.instance.lastError == null
-                            ? theme.colorScheme.surfaceContainerHighest
-                            : theme.colorScheme.errorContainer,
-                        child: Padding(
-                          padding: const EdgeInsets.all(12),
-                          child: Text(
-                            _syncStatusText()!,
-                            style: TextStyle(
-                              color: AutoSyncService.instance.lastError == null
-                                  ? theme.colorScheme.onSurfaceVariant
-                                  : theme.colorScheme.onErrorContainer,
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                    ],
+                    MyAppsWebDavStatus(
+                      status: AutoSyncService.instance.status,
+                      automatic:
+                          _autoSync &&
+                          _privacyStatus != WebDavPrivacyStatus.syncPaused,
+                      pending: l10n.syncPending,
+                      uncertain: l10n.syncUncertain,
+                      retry: l10n.syncRetry,
+                      conflict: l10n.settingsWebDAVAutoSyncConflict,
+                      failed: l10n.settingsWebDAVSyncFailed,
+                      lastSuccess: l10n.settingsWebDAVLastSuccess,
+                      warnings: l10n.settingsWebDAVSyncImageWarnings,
+                    ),
                     ValueListenableBuilder<SyncProgress>(
                       valueListenable: WebDAVService.progress,
                       builder: (context, progress, _) {

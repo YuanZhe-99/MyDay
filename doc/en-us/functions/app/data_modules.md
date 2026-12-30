@@ -25,6 +25,8 @@ sync loop.
 | [`profileFileName`](#profile) / `profileModuleId` | constants | A | `'profile.json'` and `'profile'` (1.6.0). |
 | [`validateProfileJson`](#profile), [`profileReferencedImages`](#profile), [`buildProfileModule()`](#profile) | functions | A | The profile `DataModule` and its validator and image-reference extractor (1.6.0). |
 | [`todoModuleRegistry`](#registry) | field | A | The app's ordered `ModuleRegistry`. |
+| `todoReplicaLayout` | constant | A | Stable collection keys, including billing records, timer starts and snapshot maps. |
+| `todoReplicaMigration` | field | A | Validates and converts all six modules for an independent SQLite candidate. |
 
 **Reconciliation:** this is a **grouped** page — 13 rows above cover the file's 19 `/// Purpose:`
 declarations, because the five data-file-name constants share one row and the private helpers

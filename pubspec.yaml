@@ -2,7 +2,7 @@ name: my_day
 description: "MyDay!!!!! — Your daily life companion"
 publish_to: 'none'
 
-version: 1.8.4+95
+version: 1.8.5+96
 
 environment:
   sdk: ^3.11.3
@@ -54,10 +54,11 @@ dependencies:
   flutter_riverpod: ^1.0.4
 
   # Navigation
-  go_router: ^14.8.1
+  go_router: ^18.2.1
 
   # Theming
-  dynamic_color: ^1.7.0
+  dynamic_color: ^2.1.0
+  material_ui: ^1.0.0
 
   # Icons
   cupertino_icons: ^1.0.8
@@ -158,7 +159,7 @@ msix_config:
   display_name: MyDay!!!!!
   publisher_display_name: yuanzhe
   identity_name: com.yuanzhe.myday
-  msix_version: 1.8.4.0
+  msix_version: 1.8.5.0
   logo_path: assets/icon/app_icon.png
   capabilities: internetClient
   install_certificate: false

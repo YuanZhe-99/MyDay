@@ -1,5 +1,9 @@
 # lib/shared/views/backup_page.dart
 
+`MyAppsBackupTimeline` groups recovery points by local date. The app retains the format preference and all confirmation callbacks.
+
+The format switch saves `BackupService.incremental`. The history displays legacy bundles and verified timeline points together.
+
 MyAppsBackupSettings from DATA owns daily-backup and retention presentation.
 The page retains preference persistence, backup operations and restore safeguards.
 
@@ -28,17 +32,13 @@ description and [WebDAV Sync](../../../sync.md) for why disabling auto-sync befo
 | [`_restoreBackup`](#restorebackup) | method (`_BackupPageState`) | A | Confirm, disable auto-sync, and restore a backup's selected modules/images. |
 | [`_handlePostRestoreSync`](#handlepostrestoresync) | method (`_BackupPageState`) | A | Offer a force-upload of the restored data after a successful restore. |
 | `build` | method (`_BackupPageState`) | B | Build the Backup page's widget subtree for the current state. |
-| `_buildSection` | method (widget helper) | B | Render one titled settings section. |
 | `_RestoreModuleDialog({required this.availableModules})` | constructor (`_RestoreModuleDialog`) | B | Create a restore-module-selection dialog instance. |
 | `createState` | method (`_RestoreModuleDialog`) | B | Create the mutable state object for this dialog. |
 | `initState` | method (`_RestoreModuleDialogState`) | B | Pre-select every available module. |
 | `build` | method (`_RestoreModuleDialogState`) | B | Build the module-selection checkbox list. |
 | `_localizedModuleName` | method (`_RestoreModuleDialogState`) | B | Map a module id to its localized display name. Includes `profile` (1.6.0). |
 
-**Reconciliation:** `grep -c 'Purpose:' lib/shared/views/backup_page.dart` returns 17. All 17 blocks
-document real declarations — no misattached blocks and no undocumented real declarations were found.
-The `_retentionOptions` and `_moduleLabels` static const fields have no `Purpose:` block, consistent
-with them being data, not functions.
+The declaration table covers 16 entries. The module list scrolls and requires a selection. The second dialog shows the selected time and explains that automatic sync pauses.
 
 ## Documentation
 

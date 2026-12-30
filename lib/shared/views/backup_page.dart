@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
-import 'package:myapps_data/myapps_data.dart' show MyAppsBackupSettings;
-import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:myapps_data/myapps_data.dart'
+    show MyAppsBackupSettings, MyAppsBackupTimeline;
 
 import '../../app/data_modules.dart';
 import '../../l10n/app_localizations.dart';
@@ -10,7 +10,6 @@ import '../services/reminder_service.dart';
 import '../services/sync_wake_lock.dart';
 import '../services/webdav_service.dart';
 import '../utils/adaptive_layout.dart';
-import '../widgets/adaptive_tile_grid.dart';
 
 class BackupPage extends StatefulWidget {
   /// Purpose: Create a backup page instance.
@@ -76,10 +75,17 @@ class _BackupPageState extends State<BackupPage> {
     final file = await BackupService.createBackup();
     if (!mounted) return;
     if (file != null) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(l10n.backupCreated)));
-      _load();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            BackupService.incremental &&
+                    _backups.any((b) => b.file.path == file.path)
+                ? l10n.backupUnchanged
+                : l10n.backupCreated,
+          ),
+        ),
+      );
+      await _load();
     } else {
       ScaffoldMessenger.of(
         context,
@@ -174,7 +180,29 @@ class _BackupPageState extends State<BackupPage> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(l10n.backupRestoreConfirmTitle),
-        content: Text(l10n.backupRestoreConfirmDesc),
+        scrollable: true,
+        content: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              MaterialLocalizations.of(
+                context,
+              ).formatFullDate(info.date.toLocal()),
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+            Text(TimeOfDay.fromDateTime(info.date.toLocal()).format(context)),
+            const SizedBox(height: 12),
+            Text(l10n.backupRestoreConfirmDesc),
+            const SizedBox(height: 12),
+            Text(
+              l10n.backupRestoreWarning,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: Theme.of(context).colorScheme.primary,
+              ),
+            ),
+          ],
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
@@ -230,6 +258,7 @@ class _BackupPageState extends State<BackupPage> {
 
     if (!mounted) return;
     await _handlePostRestoreSync(webDavConfigured ? config : null);
+    if (mounted) await _load();
   }
 
   /// Purpose: Offer a force upload after a restore with WebDAV configured.
@@ -297,162 +326,68 @@ class _BackupPageState extends State<BackupPage> {
     );
   }
 
-  /// Purpose: Build the current widget subtree for the active UI state.
-  /// Inputs: `context`.
-  /// Returns: The widget tree for the current state.
-  /// Side effects: Creates UI widgets from the current state.
-  /// Notes: Keep this method cheap because Flutter may call it often.
+  /// Purpose: Bind the date-grouped history to this application's backup policy.
+  /// Inputs: Current locale, storage settings and available recovery points.
+  /// Returns: A width-constrained settings and history page.
+  /// Side effects: Actions call the existing reviewed backup workflows.
+  /// Notes: Narrow panes use the same navigation padding as the WebDAV form.
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
-
     return Scaffold(
       appBar: AppBar(title: Text(l10n.backupTitle), centerTitle: true),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
-          : AdaptiveContentWidth(
-              maxWidth: formMaxContentWidth,
-              child: ListView(
-                children: [
-                  // Local-only note
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-                    child: Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(12),
-                        child: Row(
-                          children: [
-                            Icon(
-                              Icons.info_outline,
-                              color: theme.colorScheme.primary,
-                              size: 20,
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Text(
-                                l10n.backupLocalOnlyNote,
-                                style: theme.textTheme.bodySmall,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-
-                  // Settings section
-                  _buildSection(context, l10n.backupSettings, [
-                    MyAppsBackupSettings(
-                      autoBackupTitle: l10n.backupAutoDaily,
-                      autoBackupDescription: l10n.backupAutoDailyDesc,
-                      autoBackup: _autoBackup,
-                      onAutoBackupChanged: _toggleAutoBackup,
-                      retentionTitle: l10n.backupRetention,
-                      retentionDays: _retentionDays,
-                      retentionOptions: _retentionOptions,
-                      retentionLabel: (d) => d == 0
-                          ? l10n.backupRetentionForever
-                          : l10n.backupRetentionDays(d),
-                      onRetentionChanged: _setRetention,
-                    ),
-                  ]),
-
-                  // Manual backup
-                  _buildSection(context, l10n.backupManual, [
-                    ListTile(
-                      leading: const Icon(Icons.backup),
-                      title: Text(l10n.backupCreateNow),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: _createBackup,
-                    ),
-                  ]),
-
-                  // Backup list
-                  _buildSection(
+          : Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  maxWidth: formMaxContentWidth,
+                ),
+                child: MyAppsBackupTimeline(
+                  padding: navBarAwarePadding(
                     context,
-                    l10n.backupHistory(_backups.length),
-                    _backups.isEmpty
-                        ? [
-                            Padding(
-                              padding: const EdgeInsets.all(16),
-                              child: Text(
-                                l10n.backupEmpty,
-                                style: theme.textTheme.bodyMedium?.copyWith(
-                                  color: theme.colorScheme.onSurfaceVariant,
-                                ),
-                              ),
-                            ),
-                          ]
-                        : _backups.map((b) {
-                            final dateStr = DateFormat(
-                              'yyyy-MM-dd HH:mm',
-                            ).format(b.date);
-                            return ListTile(
-                              leading: Icon(
-                                b.corrupt
-                                    ? Icons.error_outline
-                                    : Icons.inventory_2_outlined,
-                                color: b.corrupt
-                                    ? theme.colorScheme.error
-                                    : null,
-                              ),
-                              title: Text(dateStr),
-                              subtitle: Text(
-                                b.corrupt
-                                    ? '${b.displaySize} · ${l10n.backupCorrupt}'
-                                    : b.displaySize,
-                              ),
-                              trailing: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  IconButton(
-                                    icon: const Icon(Icons.restore),
-                                    tooltip: l10n.backupRestore,
-                                    onPressed: b.corrupt
-                                        ? null
-                                        : () => _restoreBackup(b),
-                                  ),
-                                  IconButton(
-                                    icon: const Icon(Icons.delete_outline),
-                                    tooltip: l10n.commonDelete,
-                                    onPressed: () => _deleteBackup(b),
-                                  ),
-                                ],
-                              ),
-                            );
-                          }).toList(),
+                    const EdgeInsets.all(16),
                   ),
-                ],
+                  backups: _backups,
+                  note: l10n.backupLocalOnlyNote,
+                  latestLabel: l10n.backupLatest,
+                  historyLabel: l10n.backupHistory(_backups.length),
+                  fullLabel: l10n.backupFull,
+                  protectionLabel: l10n.backupProtection,
+                  changedLabel: l10n.backupChangeCount,
+                  incrementalLabel: l10n.backupIncremental,
+                  createLabel: l10n.backupCreateNow,
+                  emptyLabel: l10n.backupEmpty,
+                  corruptLabel: l10n.backupCorrupt,
+                  restoreLabel: l10n.backupRestore,
+                  deleteLabel: l10n.commonDelete,
+                  failureLabel: l10n.backupActionFailed,
+                  onCreate: _createBackup,
+                  onDelete: _deleteBackup,
+                  onRestore: _restoreBackup,
+                  settings: MyAppsBackupSettings(
+                    autoBackupTitle: l10n.backupAutoDaily,
+                    autoBackupDescription: l10n.backupAutoDailyDesc,
+                    autoBackup: _autoBackup,
+                    onAutoBackupChanged: _toggleAutoBackup,
+                    incrementalTitle: l10n.backupIncremental,
+                    incrementalDescription: l10n.backupIncrementalHelp,
+                    incremental: BackupService.incremental,
+                    onIncrementalChanged: (enabled) async {
+                      setState(() => BackupService.incremental = enabled);
+                      await BackupService.saveSettings();
+                    },
+                    retentionTitle: l10n.backupRetention,
+                    retentionDays: _retentionDays,
+                    retentionOptions: _retentionOptions,
+                    retentionLabel: (d) => d == 0
+                        ? l10n.backupRetentionForever
+                        : l10n.backupRetentionDays(d),
+                    onRetentionChanged: _setRetention,
+                  ),
+                ),
               ),
             ),
-    );
-  }
-
-  /// Purpose: Provide the internal build section helper for this file.
-  /// Inputs: `context`, `title`, `children`.
-  /// Returns: `Widget`.
-  /// Side effects: May update UI state or trigger user-facing flows.
-  /// Notes: Internal helper used within this file only.
-  Widget _buildSection(
-    BuildContext context,
-    String title,
-    List<Widget> children,
-  ) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 24, 16, 8),
-          child: Text(
-            title,
-            style: Theme.of(context).textTheme.titleSmall?.copyWith(
-              color: Theme.of(context).colorScheme.primary,
-            ),
-          ),
-        ),
-        ...children,
-      ],
     );
   }
 }
@@ -510,6 +445,9 @@ class _RestoreModuleDialogState extends State<_RestoreModuleDialog> {
     final l10n = AppLocalizations.of(context)!;
 
     return AlertDialog(
+      scrollable: true,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
       title: Text(l10n.backupRestoreSelectModules),
       content: Column(
         mainAxisSize: MainAxisSize.min,

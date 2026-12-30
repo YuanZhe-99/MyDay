@@ -1,5 +1,8 @@
 # lib/shared/services/webdav_service.dart
 
+`SyncResult` extends `AutoSyncResult`. Manual and scheduled attempts pass the same retry delay,
+error category, uncertain-write flag and warnings to the scheduler while preserving typed conflicts.
+
 **Facade over the shared engine.** The WebDAV transport, upload-lock lifecycle, merge pipeline,
 `.sync_base` snapshots, and referenced-image sync moved to the `myapps_data` package
 (`lib/src/webdav/sync_engine.dart` and friends). This file went from 2291 lines to ~240 and kept
@@ -29,7 +32,7 @@ The five data files — and MyDay's three special cases — are described once i
 Re-exported from the package under their original names: `WebDAVConfig`, `WebDAVUploadLock`,
 `RemoteFile`, `RemoteFileStatus`.
 
-**Reconciliation:** `grep -c 'Purpose:' lib/shared/services/webdav_service.dart` reports 15 against 12 rows. One is the **file-level** library comment on line 1. Of the remaining 14, the `SyncResult` and `PendingSync` rows each cover their own constructor plus one getter, and the private `_toSyncResult` converter is described inside the [`sync`](#sync) entry rather than getting its own row.
+The 12 rows cover 14 `Purpose:` blocks. `SyncResult` inherits scheduler status, and `sync` documents `_toSyncResult`.
 
 ## Documentation
 

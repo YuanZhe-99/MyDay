@@ -4,6 +4,14 @@ P3 公共资料实现与适配见 [shared-ui.md](shared-ui.md)，格式和模块
 
 主要来源：`AGENTS.md` 的"备份、导入、导出和图像"一节，对照 `lib/shared/services/backup_service.dart`（为 blob GC 机制略读）交叉核对。
 
+## 增量恢复点
+
+页面顶部显示最近一次可用备份。时间线按本机日期分组。两种格式共存时可按全量或增量筛选。使用条目右侧的菜单恢复或删除备份。恢复确认显示所选时间并提醒自动同步会暂停。新建的恢复前保护点带有盾牌标记。
+
+在备份页面开启**增量备份**后，新的手动和每日备份使用格式 3。首次保存注册模块和引用的图片，之后记录变化并复用已有图片。数据未变时复用最新恢复点。列表显示本次数据段与清单的大小。请完整保留 `backups/timeline-v3/` 文件夹。此目录不进入 WebDAV 或 ZIP。
+
+切换开关后仍可选择两种格式。恢复时校验依赖链，覆盖前保护当前模块。目前使用文件存储，创建恢复点仍需读取每个模块。每日备份仍由提醒服务调度。
+
 ## 备份格式 v2
 
 `BackupService` 管理手动备份、每日自动备份、保留和模块选择性恢复。每个 `backups/backup_*.json` 捆绑存储数据模块 JSON 字符串，外加指向 `backups/blobs/<sha256><ext>` 下内容寻址图像 blob 的 `_imageRefs` 映射（`lib/shared/services/backup_service.dart`，`_blobSubDir = 'blobs'`）。跨备份的相同图像只存储一次并共享：创建备份时，被引用的图像文件被哈希并去重进共享 blob 存储，捆绑只记录 `refs['images/<name>'] = '<hash><ext>'`（`bundle['_imageRefs'] = refs`），而不是再次嵌入图像字节。

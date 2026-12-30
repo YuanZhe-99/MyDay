@@ -80,6 +80,33 @@ class TodoStorageAdapter implements StorageAdapter {
 /// Default remote WebDAV directory for MyDay.
 const todoDefaultRemotePath = '/MyDay';
 
+/// Collection identity for one-time conversion. Empty key lists denote maps.
+const todoReplicaLayout = <String, Map<String, List<String>>>{
+  'todo': {
+    'dailyTemplates': ['id'],
+    'oneTimeTasks': ['id'],
+  },
+  'finance': {
+    'accounts': ['id'],
+    'categories': ['id'],
+    'transactions': ['id'],
+    'subscriptions': ['id'],
+  },
+  'exchangeRates': {'snapshots': []},
+  'intimacy': {
+    'partners': ['id'],
+    'toys': ['id'],
+    'positions': ['id'],
+    'records': ['id'],
+    'cycleRecords': ['id'],
+    'timerHistory': ['start'],
+  },
+  'weight': {
+    'records': ['id'],
+  },
+  profileModuleId: {},
+};
+
 /// Archive name prefix for ZIP exports.
 const todoArchiveNamePrefix = 'myday_backup_';
 
@@ -418,3 +445,9 @@ final ModuleRegistry todoModuleRegistry = ModuleRegistry([
   buildWeightModule(),
   buildProfileModule(),
 ]);
+
+/// Explicit converter for a new candidate, retaining the registered validators.
+final todoReplicaMigration = ReplicaMigration(
+  todoModuleRegistry,
+  todoReplicaLayout,
+);

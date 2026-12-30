@@ -8,6 +8,7 @@ periodic timer, in-flight guard, and status bookkeeping moved to the `myapps_dat
 
 | Hook | Value |
 |---|---|
+| `storage` | `TodoStorageAdapter` restores dirty generations and pending conflicts before the first attempt. |
 | `isAutoSyncActive` | Config exists, is configured, and has `autoSync` enabled. |
 | `runSync` | `WebDAVService.sync(config)` — never with `autoResolve`. |
 | `consumeLocalDataChanged` | `WebDAVService.consumeLocalDataChanged`. |
@@ -25,6 +26,7 @@ here would double-drive it.
 |---|---|---|---|
 | `instance` | static field | A | The singleton. |
 | `lastSuccessAt` / `lastFailureAt` / `lastError` / `hasPendingConflicts` | getters | A | In-memory sync status for the settings UI. |
+| `status` | getter | A | Return a sync summary without credentials or diagnostic text. |
 | `addOnLocalDataChanged` / `removeOnLocalDataChanged` | methods | A | Register and remove UI reload callbacks. |
 | `addOnStatusChanged` / `removeOnStatusChanged` | methods | A | Register and remove status-change callbacks. |
 | `recordSyncResult(result)` | method | A | Record a manually triggered sync into the same status path. |
@@ -35,16 +37,11 @@ here would double-drive it.
 | `notifySaved()` | method | A | Storage hook: restart the 30-second debounce. |
 | `requestSyncNow()` | method | A | Cancel any pending debounce and sync immediately. |
 
-**Reconciliation:** this is a **grouped** page — 11 rows above cover the file's 18 `/// Purpose:`
-declarations, because the four status getters share one row and each
-`add…`/`remove…` callback pair and the `start()`/`stop()` pair share a row.
-[INDEX.md](../../INDEX.md) counts rows, not underlying declarations, so it lists 11. This page has
-no `## Documentation` section by design: the facade's behavior is documented at the scheduler it
-wraps (see below).
+The 12 grouped rows cover 19 `/// Purpose:` blocks. `status` combines pending edits, uncertain uploads, conflicts, warnings and timestamps in one read-only snapshot.
 
 ## Notes
 
-- Status is in-memory only and is never persisted.
+- The scheduler restores pending changes, sync health and retry deadlines from `.sync_base/sync_state.json` and reads unresolved conflicts. The WebDAV status panel omits raw errors and credentials.
 - Auto-sync leaves `autoResolve` disabled: true two-sided conflicts are recorded as visible pending
   status rather than silently applying last-writer-wins.
 - Overlapping triggers are silently skipped by the in-flight guard.

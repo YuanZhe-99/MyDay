@@ -15,7 +15,7 @@ P2 使用公共导航和实际内容约束，见 [shared-ui.md](shared-ui.md)。
 | 任务 | 运行器 | 输出 | 备注 |
 | --- | --- | --- | --- |
 | `android` | `ubuntu-latest` | APK + AAB | Java 17、可选签名秘密、APK `--flavor full` + `FLAVOR=full`，然后银行标志剥离步骤，然后 AAB `--flavor store` + `FLAVOR=store`，并断言其中没有 `bank_logos` |
-| `windows-x64` | `windows-latest` | Inno x64 安装包 | Stable Flutter `3.44.2`、`iscc installer.iss` |
+| `windows-x64` | `windows-latest` | Inno x64 安装包 | Stable Flutter `3.50.4`、`iscc installer.iss` |
 | `windows-arm64` | `windows-11-arm` | Inno ARM64 安装包 | ARM64 引擎用从 git 克隆的 Flutter stable 标签、`iscc /DARM64 installer.iss` |
 | `ios` | `macos-latest` | 侧载 IPA | Release、无签名；然后对 `Runner.app` 运行 `tool/check_weak_link.sh` |
 | `macos` | `macos-latest` | DMG | 对构建出的 `.app` 运行 `tool/check_weak_link.sh`，然后 `create-dmg` |

@@ -1,5 +1,9 @@
 # Version history
 
+## 1.8.5 — Local recovery points and sync status (2026-12-29)
+
+Manual and daily backups can now store incremental recovery points. History groups entries by day, filters by format and identifies protection points saved before restoration. Keep the entire `backups/timeline-v3/` folder together. Existing full backups remain readable. The WebDAV page shows pending edits, unconfirmed uploads, conflicts and retry times. The app retains the current file protocol, the existing remote path and its daily reminder schedule.
+
 ## 1.8.4 — Auto-sync stability and crash recovery (2026-12-13)
 
 Bump `packages/myapps_data` to v1.2.0 to harden WebDAV automatic synchronization without changing

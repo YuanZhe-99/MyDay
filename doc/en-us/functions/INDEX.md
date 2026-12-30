@@ -17,13 +17,13 @@ mirroring the `lib/` tree (with `.dart` replaced by `.md`).
 | Measure | Count |
 |---|---|
 | `grep -r '/// Purpose:' lib --include=*.dart` | **1790** |
-| Declarations-table rows across all 122 pages | **1900** |
-| — of those rows, Tier A (full entry) | 1028 |
-| — of those rows, Tier B (index row only) | 872 |
+| Declarations-table rows across all 122 pages | **1902** |
+| — of those rows, Tier A (full entry) | 1031 |
+| — of those rows, Tier B (index row only) | 871 |
 
 The **Declarations** and **Tier A** columns below count **rows in each page's Declarations
 table**, which is the mechanically checkable figure. A row is not always one `/// Purpose:` block,
-and the 110-row net excess of the table count over the grep count is the sum of per-page differences — a page whose row count
+and the 112-row net excess of the table count over the grep count is the sum of per-page differences — a page whose row count
 differs from its own `grep` carries a `**Reconciliation:**` note saying why. There are
 three recurring reasons:
 
@@ -57,7 +57,7 @@ drifted from the per-file rows.)
 |---|---|---|---|
 | `lib/app/app.dart` | [app/app.md](app/app.md) | 2 | 0 |
 | `lib/app/build_flavor.dart` | [app/build_flavor.md](app/build_flavor.md) | 3 | 1 |
-| `lib/app/data_modules.dart` | [app/data_modules.md](app/data_modules.md) | 13 | 13 |
+| `lib/app/data_modules.dart` | [app/data_modules.md](app/data_modules.md) | 15 | 15 |
 | `lib/app/router.dart` | [app/router.md](app/router.md) | 1 | 1 |
 | `lib/app/theme.dart` | [app/theme.md](app/theme.md) | 7 | 6 |
 
@@ -178,7 +178,7 @@ drifted from the per-file rows.)
 ## l10n/
 
 `lib/l10n/` is already documented at [l10n/INDEX.md](l10n/INDEX.md) (generated code, not part of
-the 1790 `Purpose:` blocks and 1900 table rows above).
+the 1790 `Purpose:` blocks and 1902 table rows above).
 
 ## shared/
 
@@ -186,8 +186,8 @@ the 1790 `Purpose:` blocks and 1900 table rows above).
 |---|---|---|---|
 | `lib/shared/providers/app_settings.dart` | [shared/providers/app_settings.md](shared/providers/app_settings.md) | 18 | 17 |
 | `lib/shared/providers/intimacy_visibility.dart` | [shared/providers/intimacy_visibility.md](shared/providers/intimacy_visibility.md) | 6 | 5 |
-| `lib/shared/services/auto_sync_service.dart` | [shared/services/auto_sync_service.md](shared/services/auto_sync_service.md) | 11 | 11 |
-| `lib/shared/services/backup_service.dart` | [shared/services/backup_service.md](shared/services/backup_service.md) | 12 | 12 |
+| `lib/shared/services/auto_sync_service.dart` | [shared/services/auto_sync_service.md](shared/services/auto_sync_service.md) | 12 | 12 |
+| `lib/shared/services/backup_service.dart` | [shared/services/backup_service.md](shared/services/backup_service.md) | 13 | 13 |
 | `lib/shared/services/data_file_safety.dart` | [shared/services/data_file_safety.md](shared/services/data_file_safety.md) | 6 | 6 |
 | `lib/shared/services/home_widget_actions.dart` | [shared/services/home_widget_actions.md](shared/services/home_widget_actions.md) | 4 | 3 |
 | `lib/shared/services/home_widget_payloads.dart` | [shared/services/home_widget_payloads.md](shared/services/home_widget_payloads.md) | 13 | 7 |
@@ -209,8 +209,8 @@ the 1790 `Purpose:` blocks and 1900 table rows above).
 | `lib/shared/utils/json_preservation.dart` | [shared/utils/json_preservation.md](shared/utils/json_preservation.md) | 3 | 2 |
 | `lib/shared/utils/status_colors.dart` | [shared/utils/status_colors.md](shared/utils/status_colors.md) | 3 | 2 |
 | `lib/shared/utils/week_grouping.dart` | [shared/utils/week_grouping.md](shared/utils/week_grouping.md) | 18 | 18 |
-| `lib/shared/views/backup_page.dart` | [shared/views/backup_page.md](shared/views/backup_page.md) | 17 | 2 |
-| `lib/shared/views/webdav_config_page.dart` | [shared/views/webdav_config_page.md](shared/views/webdav_config_page.md) | 20 | 6 |
+| `lib/shared/views/backup_page.dart` | [shared/views/backup_page.md](shared/views/backup_page.md) | 16 | 2 |
+| `lib/shared/views/webdav_config_page.dart` | [shared/views/webdav_config_page.md](shared/views/webdav_config_page.md) | 19 | 5 |
 | `lib/shared/widgets/adaptive_tile_grid.dart` | [shared/widgets/adaptive_tile_grid.md](shared/widgets/adaptive_tile_grid.md) | 7 | 6 |
 | `lib/shared/widgets/app_date_picker.dart` | [shared/widgets/app_date_picker.md](shared/widgets/app_date_picker.md) | 23 | 13 |
 | `lib/shared/widgets/delete_confirm.dart` | [shared/widgets/delete_confirm.md](shared/widgets/delete_confirm.md) | 1 | 1 |
@@ -224,7 +224,7 @@ the 1790 `Purpose:` blocks and 1900 table rows above).
 | Area | Files | Declarations | Tier A | Tier B |
 |---|---|---|---|---|
 | Root (`lib/`) | 1 | 1 | 1 | 0 |
-| `app/` | 5 | 26 | 21 | 5 |
+| `app/` | 5 | 28 | 23 | 5 |
 | `features/ai/` | 11 | 78 | 23 | 55 |
 | `features/finance/` | 26 | 431 | 207 | 224 |
 | `features/intimacy/` | 15 | 449 | 214 | 235 |
@@ -232,8 +232,8 @@ the 1790 `Purpose:` blocks and 1900 table rows above).
 | `features/settings/` | 5 | 60 | 13 | 47 |
 | `features/todo/` | 12 | 242 | 153 | 89 |
 | `features/weight/` | 4 | 101 | 59 | 42 |
-| `shared/` | 35 | 447 | 307 | 140 |
-| **Total** | **122** | **1900** | **1028** | **872** |
+| `shared/` | 35 | 447 | 308 | 139 |
+| **Total** | **122** | **1902** | **1031** | **871** |
 
 Every row here is the arithmetic sum of the per-file rows above, re-derived in v1.5.0 and
 adjusted for the pages v1.5.1 through v1.5.5 touched (v1.5.2 added `id_list_delta.md`; v1.5.3 and
@@ -252,4 +252,4 @@ Version 1.8.3 added the five home-screen widget pages (`home_widget_service.md`,
 per-file rows in the same change (`app/` had drifted to 30/25 against its rows' 26/21), and the
 headline table now reports the per-file sums: the `grep` count is 1790 against 1900 table rows
 across 122 pages, one per non-l10n source file.
-Current per-file table sum: 122 files, 1900 declarations (1028 Tier A, 872 Tier B).
+Current per-file table sum: 122 files, 1902 declarations (1031 Tier A, 871 Tier B).

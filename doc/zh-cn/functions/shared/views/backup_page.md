@@ -1,5 +1,9 @@
 # lib/shared/views/backup_page.dart
 
+历史列表由 `MyAppsBackupTimeline` 按日期分组，格式切换和恢复操作仍由当前应用执行。
+
+格式开关保存 `BackupService.incremental`。历史列表同时显示旧备份包和时间线恢复点。
+
 DATA 的 MyAppsBackupSettings 管理每日备份和保留期呈现。页面保留偏好持久化、
 备份操作和恢复守卫。
 
@@ -20,14 +24,13 @@ DATA 的 MyAppsBackupSettings 管理每日备份和保留期呈现。页面保�
 | [`_restoreBackup`](#restorebackup) | 方法（`_BackupPageState`） | A | 确认、禁用自动同步并恢复备份的所选模块/图像。 |
 | [`_handlePostRestoreSync`](#handlepostrestoresync) | 方法（`_BackupPageState`） | A | 成功恢复后提供恢复数据的强制上传。 |
 | `build` | 方法（`_BackupPageState`） | B | 为当前状态构建备份页组件子树。 |
-| `_buildSection` | 方法（组件辅助） | B | 渲染一个带标题的设置小节。 |
 | `_RestoreModuleDialog({required this.availableModules})` | 构造函数（`_RestoreModuleDialog`） | B | 创建恢复模块选择对话框实例。 |
 | `createState` | 方法（`_RestoreModuleDialog`） | B | 为此对话框创建可变状态对象。 |
 | `initState` | 方法（`_RestoreModuleDialogState`） | B | 预选每个可用模块。 |
 | `build` | 方法（`_RestoreModuleDialogState`） | B | 构建模块选择复选框列表。 |
 | `_localizedModuleName` | 方法（`_RestoreModuleDialogState`） | B | 把模块 id 映射到其本地化显示名。包含 `profile`（1.6.0）。 |
 
-**对账：** `grep -c 'Purpose:' lib/shared/views/backup_page.dart` 返回 17。17 个块都文档化真实声明——未发现错附块和未文档化真实声明。`_retentionOptions` 和 `_moduleLabels` 静态 const 字段无 `Purpose:` 块，与它们是数据而非函数一致。
+下表记录 16 个声明。恢复模块列表可滚动。至少选中一项后才能继续，第二步再次显示所选时间和暂停自动同步的提示。
 
 ## 文档
 

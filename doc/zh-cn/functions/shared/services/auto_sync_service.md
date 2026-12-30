@@ -6,6 +6,7 @@
 
 | 钩子 | 值 |
 |---|---|
+| `storage` | `TodoStorageAdapter` 在首次尝试前恢复待同步代次和未解决冲突。 |
 | `isAutoSyncActive` | 配置存在、已配置且启用 `autoSync`。 |
 | `runSync` | `WebDAVService.sync(config)`——绝不带 `autoResolve`。 |
 | `consumeLocalDataChanged` | `WebDAVService.consumeLocalDataChanged`。 |
@@ -20,6 +21,7 @@
 |---|---|---|---|
 | `instance` | 静态字段 | A | 单例。 |
 | `lastSuccessAt` / `lastFailureAt` / `lastError` / `hasPendingConflicts` | getter | A | 设置 UI 的内存同步状态。 |
+| `status` | getter | A | 返回不含凭据或诊断文本的同步状态快照。 |
 | `addOnLocalDataChanged` / `removeOnLocalDataChanged` | 方法 | A | 注册和移除 UI 重载回调。 |
 | `addOnStatusChanged` / `removeOnStatusChanged` | 方法 | A | 注册和移除状态变更回调。 |
 | `recordSyncResult(result)` | 方法 | A | 把手动触发同步记录进相同状态路径。 |
@@ -30,11 +32,11 @@
 | `notifySaved()` | 方法 | A | 存储钩子：重启 30 秒防抖。 |
 | `requestSyncNow()` | 方法 | A | 取消任何挂起防抖并立即同步。 |
 
-**对账：** 这是**分组**页——上面 11 行覆盖文件的 18 个 `/// Purpose:` 声明，因为四个状态 getter 共享一行，每个 `add…`/`remove…` 回调对和 `start()`/`stop()` 对共享一行。[INDEX.md](../../INDEX.md) 数行而非底层声明，因此列出 11。本页按设计无 `## 文档` 小节：门面的行为在其包裹的调度器处文档化（见下面）。
+上表按用途分为 12 行，对应文件中的 19 个 `/// Purpose:` 块。`status` 将待同步、未确认、冲突、警告和时间合并为一次只读快照。
 
 ## 备注
 
-- 状态仅内存且从不持久化。
+- 调度器从 `.sync_base/sync_state.json` 恢复待同步修改、最近同步状态和重试时间，同时读取待处理冲突。WebDAV 页面仅展示状态摘要，不显示原始错误或凭据。
 - 自动同步保持 `autoResolve` 禁用：真实双向冲突被记录为可见挂起状态而非静默应用最后写入者胜出。
 - 重叠触发被在途守卫静默跳过。
 - `notifySaved()` 在 `start()` 前被忽略。
