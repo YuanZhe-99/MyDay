@@ -1,7 +1,7 @@
 # MyDay `lib/` 函数索引
 
 
-WebDAVConfigPage.build 将通用设置控件委托给 myapps_data。声明数量不变，
+WebDAVConfigPage.build 将设置控件委托给 myapps_data，并提供本地化的设置失败处理建议。声明数量不变，
 应用操作回调留在此处。
 
 设置分组委托 myapps_ui 显示，见 [shared-ui.md](../shared-ui.md)。

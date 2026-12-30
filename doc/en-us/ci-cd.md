@@ -77,6 +77,8 @@ in CI, so the default `GITHUB_TOKEN` is sufficient.
 
 ## Commands
 
+For a disposable Nextcloud instance on `127.0.0.1` with a test account named `fixture`, provide `REPLICA_DAV_PORT`, `REPLICA_DAV_PASSWORD` and optionally `REPLICA_DAV_CHECKS` (1–20) in the test process environment. Run `flutter test tool/nextcloud_sync_test.dart` to check a nested path, registration, joining, consecutive edits and an idle sync. The test removes its local stores. Discard the synthetic server account with its remote test folders after use.
+
 ```powershell
 flutter pub get
 flutter analyze

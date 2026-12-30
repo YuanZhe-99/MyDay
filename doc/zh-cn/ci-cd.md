@@ -40,6 +40,8 @@ P2 使用公共导航和实际内容约束，见 [shared-ui.md](shared-ui.md)。
 
 ## 命令
 
+仅在 `127.0.0.1` 上的临时 Nextcloud 实例中使用名为 `fixture` 的测试账号。向测试进程提供环境变量 `REPLICA_DAV_PORT`、`REPLICA_DAV_PASSWORD` 和可选的 `REPLICA_DAV_CHECKS`（1–20）。运行 `flutter test tool/nextcloud_sync_test.dart` 验证多级目录、登记、加入、连续修改和空闲同步。测试会清理本机临时库，完成后请一并移除临时测试账号及其云端测试目录。
+
 ```powershell
 flutter pub get
 flutter analyze
