@@ -22,7 +22,7 @@
 | [`validateProfileJson`](#profile)、[`profileReferencedImages`](#profile)、[`buildProfileModule()`](#profile) | 函数 | A | 个人资料 `DataModule` 及其校验器与图片引用提取器（1.6.0）。 |
 | [`todoModuleRegistry`](#registry) | 字段 | A | 应用的有序 `ModuleRegistry`。 |
 | `todoReplicaLayout` | 常量 | A | 声明账目、计时起点、汇率快照等集合的稳定键。 |
-| `todoReplicaMigration` | 字段 | A | 为独立的 SQLite 候选库校验并转换六个模块。 |
+| `todoReplicaMigration` | 字段 | A | 校验六个模块，计时起点相同时按原顺序保留完整计时历史。 |
 | `todoWorkspace` | 字段 | A | 绑定注册表、存储适配器和新版同步工作区。 |
 | `_withBalances` | 函数 | A | 以当前快照的汇率转换旧余额。 |
 | `_normalizeFinance` | 函数 | A | 合并及冲突处理后校验财务并保留扩展字段。 |

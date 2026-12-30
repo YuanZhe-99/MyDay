@@ -1,5 +1,7 @@
 # lib/shared/utils/json_preservation.dart
 
+计时记录可以具有相同的 `start`。每条记录分别保留扩展字段，删除或重排条目时优先匹配已知字段相同的记录。
+
 **拆分文件。** 通用引擎——`JsonPreservation`、`JsonPreservationSchema` 和 `JsonListPreservation`——移到 `myapps_data` 包（`lib/src/json/json_preservation.dart`）并在此重新导出，使每个既有导入继续编译。
 
 **字段模式留下了。** 它们命名 MyDay 自己的数据字段，共享包绝不能知道。它们经 [`../../app/data_modules.md`](../../app/data_modules.md) 交给同步引擎，后者把它们接入每个模块的预上传变换。

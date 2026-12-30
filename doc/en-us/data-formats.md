@@ -170,6 +170,7 @@ Source: `lib/features/intimacy/models/intimacy_record.dart`.
   beside it; the timer page then re-seeds on restore, but a record edited that way keeps a timeline
   whose total no longer matches its count. `hasThrustTimeline` then reports false, so the detail
   page hides the stale curve, and the next save from `AddRecordDialog` drops the timeline.
+- The `start` time can repeat within `timerHistory`. With repeated starts the record store keeps the list together in the module header. With unique starts it keeps the existing per-entry keys. Both forms restore the same JSON list.
 - **`IntimacyData`**: `partners`, `toys`, `positions`, `records`, `timerHistory`
   (`List<TimerHistoryEntry>`), optional `timerSession`, `timerSessionModifiedAt` (own LWW
   timestamp, epoch-UTC default), optional `userBody` (`BodyProfile?` — the user's own profile,

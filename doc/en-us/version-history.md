@@ -1,5 +1,9 @@
 # Version history
 
+## 1.8.8 — Timer history, incremental backups and WebDAV setup (2026-12-30)
+
+[Incremental backups](backup-restore.md) and [WebDAV v2 setup](sync.md) now preserve every timer entry when start times coincide. The original order, durations and extension fields survive conversion and restore. The setup wizard identifies the failed step, retains valid choices and lets you refresh a changed preview before confirming again.
+
 ## 1.8.7 — Nextcloud WebDAV v2 fix (2026-12-30)
 
 [Check server](sync.md) handles temporary Nextcloud locks and missing parent folders in custom paths. Setup and sync allow time for Nextcloud to issue a new ETag before replacing a file. Failures show the step, HTTP status when available and what to check. Retry with the original folder. Existing libraries and local files stay in place.

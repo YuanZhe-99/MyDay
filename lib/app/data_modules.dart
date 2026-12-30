@@ -453,10 +453,12 @@ final ModuleRegistry todoModuleRegistry = ModuleRegistry([
   buildProfileModule(),
 ]);
 
-/// Explicit converter for a new candidate, retaining the registered validators.
+/// Timer starts can coincide. Keep that list intact on collision while all
+/// records with real identifiers retain strict uniqueness checks.
 final todoReplicaMigration = ReplicaMigration(
   todoModuleRegistry,
   todoReplicaLayout,
+  inlineOnDuplicate: const {('intimacy', 'timerHistory')},
   concurrentMerges: const {'exchangeRates', profileModuleId},
   afterMerge: {'finance': _normalizeFinance},
 );

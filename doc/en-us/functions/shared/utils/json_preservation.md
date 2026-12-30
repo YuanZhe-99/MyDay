@@ -1,5 +1,7 @@
 # lib/shared/utils/json_preservation.dart
 
+Timer entries can share `start`. Preserve each occurrence's extension fields separately. When removing or reordering entries, match unchanged modeled fields first.
+
 **Split file.** The generic engine — `JsonPreservation`, `JsonPreservationSchema`, and
 `JsonListPreservation` — moved to the `myapps_data` package (`lib/src/json/json_preservation.dart`)
 and is re-exported here, so every existing import keeps compiling.

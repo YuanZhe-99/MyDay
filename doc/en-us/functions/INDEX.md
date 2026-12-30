@@ -57,7 +57,7 @@ drifted from the per-file rows.)
 |---|---|---|---|
 | `lib/app/app.dart` | [app/app.md](app/app.md) | 2 | 0 |
 | `lib/app/build_flavor.dart` | [app/build_flavor.md](app/build_flavor.md) | 3 | 1 |
-| `lib/app/data_modules.dart` | [app/data_modules.md](app/data_modules.md) | 18 | 18 |
+| `lib/app/data_modules.dart` | [app/data_modules.md](app/data_modules.md) (timer history) | 18 | 18 |
 | `lib/app/router.dart` | [app/router.md](app/router.md) | 1 | 1 |
 | `lib/app/theme.dart` | [app/theme.md](app/theme.md) | 7 | 6 |
 
@@ -209,8 +209,8 @@ the 1792 `Purpose:` blocks and 1905 table rows above).
 | `lib/shared/utils/json_preservation.dart` | [shared/utils/json_preservation.md](shared/utils/json_preservation.md) | 3 | 2 |
 | `lib/shared/utils/status_colors.dart` | [shared/utils/status_colors.md](shared/utils/status_colors.md) | 3 | 2 |
 | `lib/shared/utils/week_grouping.dart` | [shared/utils/week_grouping.md](shared/utils/week_grouping.md) | 18 | 18 |
-| `lib/shared/views/backup_page.dart` | [shared/views/backup_page.md](shared/views/backup_page.md) | 16 | 2 |
-| `lib/shared/views/webdav_config_page.dart` | [shared/views/webdav_config_page.md](shared/views/webdav_config_page.md) | 19 | 5 |
+| `lib/shared/views/backup_page.dart` | [shared/views/backup_page.md](shared/views/backup_page.md) (backup and recovery) | 16 | 2 |
+| `lib/shared/views/webdav_config_page.dart` | [shared/views/webdav_config_page.md](shared/views/webdav_config_page.md) (activation and recovery) | 19 | 5 |
 | `lib/shared/widgets/adaptive_tile_grid.dart` | [shared/widgets/adaptive_tile_grid.md](shared/widgets/adaptive_tile_grid.md) | 7 | 6 |
 | `lib/shared/widgets/app_date_picker.dart` | [shared/widgets/app_date_picker.md](shared/widgets/app_date_picker.md) | 23 | 13 |
 | `lib/shared/widgets/delete_confirm.dart` | [shared/widgets/delete_confirm.md](shared/widgets/delete_confirm.md) | 1 | 1 |

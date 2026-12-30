@@ -7,6 +7,36 @@ import 'package:my_day/shared/utils/json_preservation.dart';
 /// Side effects: May create, transform, or mutate data used by callers.
 /// Notes: None.
 void main() {
+  test('timer extensions stay with each entry when starts coincide', () {
+    const start = '2026-04-02T05:00:00.000Z';
+    final source = {
+      'timerHistory': [
+        {'start': start, 'durationMs': 1, 'extra': 'first'},
+        {'start': start, 'durationMs': 3, 'extra': 'second'},
+      ],
+    };
+    for (final durations in [
+      [1, 3],
+      [3, 1],
+      [3],
+      [2, 1],
+    ]) {
+      final result = JsonPreservation.preserve(
+        next: {
+          'timerHistory': [
+            for (final d in durations) {'start': start, 'durationMs': d},
+          ],
+        },
+        sources: [source],
+        schema: dataFilePreservationSchemas['intimacy_data.json']!,
+      );
+      expect(
+        [for (final item in result['timerHistory'] as List) item['extra']],
+        [for (final d in durations) d == 1 ? 'first' : 'second'],
+      );
+    }
+  });
+
   test('preserves unknown fields without restoring removed known fields', () {
     final schema = dataFilePreservationSchemas['weight_data.json']!;
     final existing = {

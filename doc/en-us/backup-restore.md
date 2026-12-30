@@ -7,6 +7,10 @@ against `lib/shared/services/backup_service.dart` (skimmed for the blob GC mecha
 
 ## Incremental recovery points
 
+If an incremental backup fails, turn off **Incremental backup** and choose **Create backup** to save a full copy. Check your data and referenced images before enabling incremental backups again.
+
+Several timer entries can start at the same time. Incremental backups and WebDAV v2 setup keep every occurrence in its original order, including entries with different durations. You can leave these records as they are.
+
 After [WebDAV v2 activation](sync.md), full backups and ZIP exports use a consistent SQLite snapshot. Incremental backups read revision history. Restore first protects the current state and commits selected records and images together. Review the data before allowing publication in WebDAV settings. Auto-sync remains a separate choice. File scanning and force-upload instructions below apply to legacy sync only.
 
 The page shows the most recent available backup above a timeline grouped by local date. When both formats exist, filter by full or incremental backups. Use the menu beside an entry to restore or delete it. The confirmation displays the selected time and explains that automatic sync pauses. A shield identifies a new point saved before restoration.

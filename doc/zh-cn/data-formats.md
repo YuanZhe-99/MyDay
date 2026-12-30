@@ -47,6 +47,8 @@ P3 公共资料实现与适配见 [shared-ui.md](shared-ui.md)，格式和模块
 
 ## 亲密 — `intimacy_data.json`
 
+`timerHistory` 允许 `start` 相同。起点重复时，记录库在模块头中整体保存列表。起点唯一时，沿用原来的逐条记录键。两种形式都还原为相同的 JSON 列表。
+
 来源：`lib/features/intimacy/models/intimacy_record.dart`。
 
 - **`BodyProfile`**（性别中立、全部可选、按人）：`bustCm`、`waistCm`、`hipCm`（只对伴侣有意义——用户自己的胸/腰/臀在体重模块中）、`underbustCm`、`braStandard`（`'eu' | 'fr_es' | 'jp' | 'uk' | 'us' | 'au_nz'`，null = 显示默认）、`cycleEnabled`（默认 `false`）、`showCycleOnCalendar`（默认 `false`）、`erectLengthCm`、`baseCircumferenceCm`、`frontCircumferenceCm`（三个 PSI 输入）。全 null/全 false 的档案报告 `isEmpty == true` 并序列化为完全缺席的键（完全空的档案被丢弃而不是写为 `{}`）。

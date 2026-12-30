@@ -29,6 +29,8 @@ import 'package:myapps_data/myapps_data.dart'
     show
         Replica,
         ReplicaTimeline,
+        ReplicaWorkspace,
+        atomicWriteString,
         ReplicaSource,
         ReplicaActivation,
         MyAppsWebDavSyncActions;
@@ -57,7 +59,10 @@ WebDAVConfig _config() => const WebDAVConfig(
 );
 
 /// A full set of valid per-module data payloads. [overrides] replaces a module.
-Map<String, String> _dataSet({Map<String, String>? overrides}) {
+Map<String, String> _dataSet({
+  Map<String, String>? overrides,
+  bool sameStart = false,
+}) {
   const ts = '2026-01-02T00:00:00.000Z';
   final data = <String, String>{
     'todo_data.json': const JsonEncoder.withIndent('  ').convert({
@@ -100,7 +105,13 @@ Map<String, String> _dataSet({Map<String, String>? overrides}) {
       'toys': [],
       'positions': [],
       'records': [],
-      'timerHistory': [],
+      'timerHistory': [
+        if (sameStart) ...[
+          {'start': ts, 'durationMs': 100, 'future': 1},
+          {'start': '2026-01-03T00:00:00Z', 'durationMs': 300},
+          {'start': ts, 'durationMs': 250, 'future': 2},
+        ],
+      ],
       'settingsModifiedAt': ts,
     }),
     'weight_data.json': const JsonEncoder.withIndent('  ').convert({
@@ -196,6 +207,7 @@ void main() {
       addTearDown(workspace.close);
       final config = _config();
       final data = _dataSet(
+        sameStart: true,
         overrides: {profileFileName: '{"displayName":"Example"}'},
       );
       await Directory(sb.appDir).create(recursive: true);
@@ -218,11 +230,63 @@ void main() {
             preview.counts.keys.toSet(),
             todoModuleRegistry.byModuleId.keys.toSet(),
           );
+          expect(preview.counts['intimacy'], 4);
           await preview.activate();
         } finally {
           await preview.dispose();
         }
         expect((await WebDAVService.loadConfig())!.autoSync, isFalse);
+        final timers = await sb.dataFile(intimacyDataFileName);
+        expect(
+          jsonDecode((await workspace.read(timers))!),
+          jsonDecode(data[intimacyDataFileName]!),
+        );
+        final secondDir = await Directory(
+          p.join(sb.dir.path, 'second'),
+        ).create();
+        final second = ReplicaWorkspace(
+          'myday',
+          todoReplicaMigration,
+          TodoStorageAdapter(appDir: () async => secondDir),
+        );
+        addTearDown(second.close);
+        final remote = await second.inspect(
+          config,
+          authorized: WebDavPrivacy.allowed,
+        );
+        final join = await second.prepare(
+          config,
+          ReplicaSource.registered,
+          dataset: remote,
+          authorized: WebDavPrivacy.allowed,
+        );
+        try {
+          await join.activate();
+        } finally {
+          await join.dispose();
+        }
+        final other = File(p.join(secondDir.path, intimacyDataFileName));
+        expect(
+          jsonDecode((await second.read(other))!),
+          jsonDecode(data[intimacyDataFileName]!),
+        );
+        final repeated = data[intimacyDataFileName]!;
+        final distinct = jsonDecode(repeated) as Map<String, dynamic>;
+        (distinct['timerHistory'] as List).removeLast();
+        for (final changed in [jsonEncode(distinct), repeated]) {
+          final current = await workspace.read(timers);
+          expect(jsonDecode(current!), isNot(jsonDecode(changed)));
+          await workspace.write(timers, changed, atomicWriteString);
+          expect((await WebDAVService.sync(config)).success, isTrue);
+          expect(
+            (await second.synchronize(
+              config,
+              authorized: WebDavPrivacy.allowed,
+            )).success,
+            isTrue,
+          );
+          expect(jsonDecode((await second.read(other))!), jsonDecode(changed));
+        }
         expect(sb.server.files.containsKey(sb.remote('v2/ROOT.json')), isTrue);
         expect((await WebDAVService.forceUpload(config)).success, isFalse);
         expect((await WebDAVService.forceDownload(config)).success, isFalse);
@@ -377,7 +441,7 @@ void main() {
   });
 
   test(
-    'v2 candidate and archive preserve all six registered modules',
+    'v2 and incremental backup preserve repeated timer starts in all six modules',
     () async {
       final dir = await Directory.systemTemp.createTemp('day-replica-');
       addTearDown(() => dir.delete(recursive: true));
@@ -387,6 +451,7 @@ void main() {
       );
       addTearDown(db.close);
       final data = _dataSet(
+        sameStart: true,
         overrides: {profileFileName: '{"displayName":"Example"}'},
       );
       await todoReplicaMigration.importInto(
@@ -411,12 +476,26 @@ void main() {
         await File(p.join(dir.path, entry.key)).writeAsString(entry.value);
       }
       final item = (await BackupService.createBackup())!;
+      expect((await BackupService.createBackup())!.path, item.path);
       expect(await BackupService.getBackupModules(item), hasLength(6));
       expect(
         (await BackupService.listBackups()).single.changedRecords,
         isNotNull,
       );
+      final file = File(p.join(dir.path, intimacyDataFileName));
+      final empty = _dataSet()[intimacyDataFileName]!;
+      await file.writeAsString(empty);
+      final newer = (await BackupService.createBackup())!;
+      expect(newer.path, isNot(item.path));
       expect((await BackupService.restoreBackup(item)).ok, isTrue);
+      expect(
+        jsonDecode(
+          await File(p.join(dir.path, intimacyDataFileName)).readAsString(),
+        ),
+        jsonDecode(data[intimacyDataFileName]!),
+      );
+      expect((await BackupService.restoreBackup(newer)).ok, isTrue);
+      expect(jsonDecode(await file.readAsString()), jsonDecode(empty));
       for (final module in todoModuleRegistry.modules) {
         expect(
           jsonDecode(
