@@ -257,7 +257,9 @@ class _BackupPageState extends State<BackupPage> {
     }
 
     if (!mounted) return;
-    await _handlePostRestoreSync(webDavConfigured ? config : null);
+    await _handlePostRestoreSync(
+      webDavConfigured && todoWorkspace.state.value == null ? config : null,
+    );
     if (mounted) await _load();
   }
 

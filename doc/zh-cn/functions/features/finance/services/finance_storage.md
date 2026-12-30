@@ -1,5 +1,7 @@
 # lib/features/finance/services/finance_storage.dart
 
+启用 WebDAV v2 后，注册模块通过 SQLite 读写，关联修改共用修订号，只有实际变化的记录进入待发集合。原文件路径用于标识模块。
+
 `finance_data.json` 的持久化层：`FinanceData` 模型（账户、分类、交易、订阅，加持久化的 UI 设置如订阅提醒时间和账户选择器偏好）和 `FinanceStorage`，它经单个串行化写队列加载/保存它——与 [`WeightStorage`](../../weight/services/weight_storage.md) 和 [`ExchangeRateStorage`](exchange_rate_storage.md) 相同的模式。`load()` 还在仍有账户携带旧强制余额时运行一次性强制余额到调整交易迁移（[`migrateForcedBalances`](balance_util.md#migrateforcedbalances)），并重新保存迁移结果；自 v1.5.2 起只在这种情况下读取 `exchange_rates.json`。功能概览见 [财务](../../../../features/finance.md)，完整 `finance_data.json` 字段列表见 [数据格式](../../../../data-formats.md#finance--finance_datajson)。
 
 ## 声明

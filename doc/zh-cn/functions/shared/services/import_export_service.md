@@ -1,5 +1,7 @@
 # lib/shared/services/import_export_service.dart
 
+启用 WebDAV v2 后，ZIP 导出同时读取注册数据和图片，导入校验所选内容后一次提交。
+
 **共享引擎的门面。** 整个文件现在委托给 `myapps_data` 包（`lib/src/data/zip_transfer.dart`）。MyDay 无 Markdown 导出，因此无其他东西留下。
 
 MyDay 已经是三个应用中对导入最严格的，引擎的**默认正是它的行为**——拒绝未知条目、严格 UTF-8 解码、写任何东西前验证每个负载、原子写。这里不设任何宽松旋钮。其他两个应用必须采用引擎的固定遍历拒绝；MyDay 已经有了。

@@ -1,5 +1,7 @@
 # lib/shared/services/data_file_safety.dart
 
+With WebDAV v2 enabled, validated module writes use the active workspace. Device preferences keep their original atomic writer.
+
 **Split file.** The generic atomic tmp-then-rename writers moved to the `myapps_data` package
 (`lib/src/storage/atomic_io.dart`) and are re-exported through thin wrappers here. The validation
 dispatch stayed, but now reads the module registry instead of its own hardcoded file list and

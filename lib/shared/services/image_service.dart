@@ -6,7 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:path/path.dart' as p;
 import 'package:uuid/uuid.dart';
 
-import '../../features/todo/services/todo_storage.dart';
+import '../../app/data_modules.dart';
 
 class ImageService {
   /// Purpose: Provide the internal image directory helper for this file.
@@ -15,7 +15,7 @@ class ImageService {
   /// Side effects: Creates the app image directory when it does not exist.
   /// Notes: Internal helper used within this file only.
   static Future<Directory> _getImageDir() async {
-    final appDir = await TodoStorage.getAppDir();
+    final appDir = await todoWorkspace.assets();
     final imgDir = Directory(p.join(appDir.path, 'images'));
     if (!await imgDir.exists()) {
       await imgDir.create(recursive: true);
@@ -55,7 +55,7 @@ class ImageService {
   /// Side effects: May read or mutate application state, storage, or service resources.
   /// Notes: None.
   static Future<File> resolve(String relativePath) async {
-    final appDir = await TodoStorage.getAppDir();
+    final appDir = await todoWorkspace.assets();
     return File(p.join(appDir.path, relativePath));
   }
 
@@ -83,10 +83,14 @@ class ImageService {
   static Future<String?> copyAssetImage(String assetKey) async {
     try {
       final data = await rootBundle.load(assetKey);
-      final bytes = data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
+      final bytes = data.buffer.asUint8List(
+        data.offsetInBytes,
+        data.lengthInBytes,
+      );
       if (bytes.isEmpty) return null;
       final imgDir = await _getImageDir();
-      final newName = '${const Uuid().v4()}${p.extension(assetKey).toLowerCase()}';
+      final newName =
+          '${const Uuid().v4()}${p.extension(assetKey).toLowerCase()}';
       await File(p.join(imgDir.path, newName)).writeAsBytes(bytes, flush: true);
       return 'images/$newName';
     } catch (_) {
@@ -103,7 +107,10 @@ class ImageService {
   /// Returns: `Future<String?>`.
   /// Side effects: May read or mutate application state, storage, or service resources.
   /// Notes: The request times out after 15 seconds and then returns null.
-  static Future<String?> downloadAndSave(String url, {int minBytes = 500}) async {
+  static Future<String?> downloadAndSave(
+    String url, {
+    int minBytes = 500,
+  }) async {
     try {
       // A stalled server must not leave the caller waiting forever.
       final response = await http

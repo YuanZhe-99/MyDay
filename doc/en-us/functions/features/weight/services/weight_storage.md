@@ -1,5 +1,7 @@
 # lib/features/weight/services/weight_storage.dart
 
+With WebDAV v2 enabled, registered module reads and saves use SQLite. Related changes share a revision, and only changed records enter the pending set. The original file path identifies the module.
+
 Persistence layer for `weight_data.json`: loads/saves [`WeightData`](../models/weight_record.md)
 via a single serialized write queue, throwing a typed exception when an existing file exists but
 can't be safely read, and delegating the actual "don't clobber unknown fields" and

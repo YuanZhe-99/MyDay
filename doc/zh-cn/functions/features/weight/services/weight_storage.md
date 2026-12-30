@@ -1,5 +1,7 @@
 # lib/features/weight/services/weight_storage.dart
 
+启用 WebDAV v2 后，注册模块通过 SQLite 读写，关联修改共用修订号，只有实际变化的记录进入待发集合。原文件路径用于标识模块。
+
 `weight_data.json` 的持久化层：经单个序列化写队列加载/保存 [`WeightData`](../models/weight_record.md)，既有文件存在但无法安全读取时抛出类型化异常，把实际"不破坏未知字段"和原子写加验证工作分别委托给 [`JsonPreservation`](../../../shared/utils/json_preservation.md#encodeforfile) 和 `DataFileSafety.writeValidatedDataJson`（`lib/shared/services/data_file_safety.dart`）。支撑的功能见 [体重](../../../../features/weight.md)。
 
 ## 声明

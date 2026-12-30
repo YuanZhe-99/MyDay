@@ -27,6 +27,9 @@ sync loop.
 | [`todoModuleRegistry`](#registry) | field | A | The app's ordered `ModuleRegistry`. |
 | `todoReplicaLayout` | constant | A | Stable collection keys, including billing records, timer starts and snapshot maps. |
 | `todoReplicaMigration` | field | A | Validates and converts all six modules for an independent SQLite candidate. |
+| `todoWorkspace` | field | A | Bind the registry and storage adapter to the live record workspace. |
+| `_withBalances` | function | A | Convert old balances with the current rate snapshot. |
+| `_normalizeFinance` | function | A | Normalize finance after merge or review while preserving extension fields. |
 
 **Reconciliation:** this is a **grouped** page — 13 rows above cover the file's 19 `/// Purpose:`
 declarations, because the five data-file-name constants share one row and the private helpers

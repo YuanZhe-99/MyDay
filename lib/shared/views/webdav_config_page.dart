@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+import '../../app/data_modules.dart';
 import 'package:myapps_data/myapps_data.dart'
     show
+        MyAppsReplicaPanel,
         MyAppsWebDavSettings,
         MyAppsWebDavStatus,
         MyAppsWebDavAutoSync,
@@ -58,6 +60,7 @@ class _WebDAVConfigPageState extends State<WebDAVConfigPage> {
   void initState() {
     super.initState();
     AutoSyncService.instance.addOnStatusChanged(_refreshSyncStatus);
+    todoWorkspace.state.addListener(_refreshSyncStatus);
     _loadConfig();
   }
 
@@ -78,6 +81,7 @@ class _WebDAVConfigPageState extends State<WebDAVConfigPage> {
   Future<void> _loadConfig() async {
     final config = await WebDAVService.loadConfig();
     _privacyStatus = await WebDavPrivacy.status(config?.isConfigured ?? false);
+    if (!mounted) return;
     if (config != null) {
       _urlController.text = config.serverUrl;
       _userController.text = config.username;
@@ -96,6 +100,7 @@ class _WebDAVConfigPageState extends State<WebDAVConfigPage> {
   /// Notes: Call the superclass implementation in the expected lifecycle order.
   @override
   void dispose() {
+    todoWorkspace.state.removeListener(_refreshSyncStatus);
     AutoSyncService.instance.removeOnStatusChanged(_refreshSyncStatus);
     _urlController.dispose();
     _userController.dispose();
@@ -127,6 +132,14 @@ class _WebDAVConfigPageState extends State<WebDAVConfigPage> {
   Future<void> _saveConfig() async {
     final config = _currentConfig;
     if (!await WebDavPrivacy.ensure(context, config)) return;
+    if (!await todoWorkspace.accepts(config)) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context)!.replicaReconnect)),
+      );
+      await _loadConfig();
+      return;
+    }
     await WebDAVService.saveConfig(config);
     _privacyStatus = await WebDavPrivacy.status(config.isConfigured);
     if (mounted) setState(() => _isConfigured = config.isConfigured);
@@ -193,6 +206,8 @@ class _WebDAVConfigPageState extends State<WebDAVConfigPage> {
     AutoSyncService.instance.recordSyncResult(result);
     AutoSyncService.instance.notifyLocalDataChangedIfNeeded();
 
+    // Record conflicts are reviewed in the persistent v2 panel, including after restart.
+    if (result.hasConflicts && result.pending == null) return;
     if (result.hasConflicts) {
       final resolutions = await showDialog<Map<String, dynamic>>(
         context: context,
@@ -510,6 +525,63 @@ class _WebDAVConfigPageState extends State<WebDAVConfigPage> {
                         }
                       },
                     ),
+                  MyAppsReplicaPanel(
+                    workspace: todoWorkspace,
+                    configured: _isConfigured,
+                    busy: _testing || _syncing,
+                    config: () => _currentConfig,
+                    ensure: WebDavPrivacy.ensure,
+                    authorized: WebDavPrivacy.allowed,
+                    onChanged: () async {
+                      final service = AutoSyncService.instance;
+                      service.notifyLocalDataChangedNow();
+                      if (mounted) await _loadConfig();
+                    },
+                    labels: (
+                      title: l10n.replicaTitle,
+                      intro: l10n.replicaIntro,
+                      configure: l10n.replicaConfigure,
+                      start: l10n.replicaStart,
+                      check: l10n.replicaCheck,
+                      disclosure: l10n.replicaDisclosure,
+                      localSource: l10n.replicaLocalSource,
+                      legacySource: l10n.replicaLegacySource,
+                      choose: l10n.replicaChoose,
+                      join: l10n.replicaJoin,
+                      initialize: l10n.replicaInitialize,
+                      review: l10n.replicaReview,
+                      reviewHint: l10n.replicaReviewHint,
+                      activate: l10n.replicaActivate,
+                      ready: l10n.replicaReady,
+                      pending: l10n.replicaPending,
+                      revision: l10n.replicaRevision,
+                      conflicts: l10n.replicaConflicts,
+                      local: l10n.replicaLocal,
+                      cloud: l10n.replicaCloud,
+                      absent: l10n.replicaAbsent,
+                      apply: l10n.replicaApply,
+                      paused: l10n.replicaPaused,
+                      approve: l10n.replicaApprove,
+                      failure: l10n.replicaFailure,
+                      unsupported: l10n.replicaUnsupported,
+                      changed: l10n.replicaChanged,
+                      denied: l10n.replicaDenied,
+                      invalid: l10n.replicaInvalid,
+                      reconnect: l10n.replicaReconnect,
+                      working: l10n.replicaWorking,
+                      cancel: l10n.commonCancel,
+                      module: (name) => switch (name) {
+                        'todo' => l10n.backupModuleTodo,
+                        'finance' => l10n.backupModuleFinance,
+                        'exchangeRates' => l10n.backupModuleRates,
+                        'intimacy' => l10n.backupModuleIntimacy,
+                        'weight' => l10n.backupModuleWeight,
+                        'profile' => l10n.backupModuleProfile,
+                        '@images' => l10n.replicaImages,
+                        _ => name,
+                      },
+                    ),
+                  ),
                   MyAppsWebDavSettings(
                     urlController: _urlController,
                     usernameController: _userController,
@@ -580,42 +652,42 @@ class _WebDAVConfigPageState extends State<WebDAVConfigPage> {
                         );
                       },
                     ),
-                    MyAppsWebDavSyncActions(
-                      syncing: _syncing,
-                      syncLabel: AppLocalizations.of(
-                        context,
-                      )!.settingsWebDAVSyncNow,
-                      syncingLabel: AppLocalizations.of(
-                        context,
-                      )!.settingsWebDAVSyncing,
-                      uploadLabel: AppLocalizations.of(
-                        context,
-                      )!.settingsWebDAVForceUpload,
-                      downloadLabel: AppLocalizations.of(
-                        context,
-                      )!.settingsWebDAVForceDownload,
-                      onSync: _syncNow,
-                      onUpload: _forceUpload,
-                      onDownload: _forceDownload,
-                    ),
+                    if (todoWorkspace.state.value?.paused != true)
+                      MyAppsWebDavSyncActions(
+                        allowForce: todoWorkspace.state.value == null,
+                        syncing: _syncing,
+                        syncLabel: AppLocalizations.of(
+                          context,
+                        )!.settingsWebDAVSyncNow,
+                        syncingLabel: AppLocalizations.of(
+                          context,
+                        )!.settingsWebDAVSyncing,
+                        uploadLabel: AppLocalizations.of(
+                          context,
+                        )!.settingsWebDAVForceUpload,
+                        downloadLabel: AppLocalizations.of(
+                          context,
+                        )!.settingsWebDAVForceDownload,
+                        onSync: _syncNow,
+                        onUpload: _forceUpload,
+                        onDownload: _forceDownload,
+                      ),
                     const SizedBox(height: 12),
-                    MyAppsWebDavAutoSync(
-                      title: AppLocalizations.of(
-                        context,
-                      )!.settingsWebDAVAutoSync,
-                      description: AppLocalizations.of(
-                        context,
-                      )!.settingsWebDAVAutoSyncDesc,
-                      value: _autoSync,
-                      onChanged: (v) async {
-                        setState(() => _autoSync = v);
-                        final config = _currentConfig;
-                        await WebDAVService.saveConfig(config);
-                        if (v && config.isConfigured) {
-                          AutoSyncService.instance.requestSyncNow();
-                        }
-                      },
-                    ),
+                    if (todoWorkspace.state.value?.paused != true)
+                      MyAppsWebDavAutoSync(
+                        title: AppLocalizations.of(
+                          context,
+                        )!.settingsWebDAVAutoSync,
+                        description: AppLocalizations.of(
+                          context,
+                        )!.settingsWebDAVAutoSyncDesc,
+                        value: _autoSync,
+                        onChanged: (v) async {
+                          setState(() => _autoSync = v);
+                          await _saveConfig();
+                          if (mounted) await _loadConfig();
+                        },
+                      ),
                     const SizedBox(height: 12),
                     MyAppsWebDavDisconnect(
                       onPressed: _disconnect,

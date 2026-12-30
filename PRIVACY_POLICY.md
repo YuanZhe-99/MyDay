@@ -8,14 +8,14 @@ MyDay!!!!! does not collect, upload, or share any personal information. The app 
 
 ## Data Storage
 
-All data you enter in the app — tasks, financial records, intimate life records, weight records, and settings — is stored locally on your device. You may change this to a custom path at any time (Desktop only).
+All data you enter in the app — tasks, financial records, intimate life records, weight records, and settings — is stored locally on your device. Choose a custom local folder before switching to WebDAV v2 (Desktop only).
 
 ## Network Access
 
 MyDay!!!!! accesses the internet only in the following situations:
 
 - **Exchange rate updates**: The app periodically fetches currency exchange rates from open.er-api.com to keep your multi-currency financial records up to date. Only the base currency code is sent in the request; no personal or financial data is transmitted.
-- **WebDAV sync**: If you enable WebDAV cloud sync, the app sends your data to a WebDAV server that you configure yourself. The app does not send data to any other server.
+- **WebDAV sync**: If you enable WebDAV cloud sync, the app sends your data to a WebDAV server that you configure yourself. The app does not send data to any other server. Optional WebDAV v2 checks the selected folder with temporary files. After confirmation, SQLite keeps the current records and history on this device. The server receives record changes and referenced images under v2/. These objects are readable by the server. Use HTTPS. Older local and remote data are retained.
 - **Bank logo fetching**: When you add a financial account with a bank association, the app may fetch the bank's logo from Google Favicon, Icon Horse, DuckDuckGo, or Clearbit using the bank's public website URL. No personal data is sent.
 
 No other network communication takes place.

@@ -1,5 +1,7 @@
 # lib/features/todo/services/todo_storage.dart
 
+启用 WebDAV v2 后，注册模块通过 SQLite 读写，关联修改共用修订号，只有实际变化的记录进入待发集合。原文件路径用于标识模块。
+
 `TodoStorage` 是**整个应用的中心存储/配置枢纽**，不只是 Todo——几乎所有其他功能存储服务都经 [`TodoStorage.getAppDir()`](#getappdir) 解析其应用目录，每个模块的配置风格设置（不只是 Todo 的）都经 [`readConfig()`](#readconfig)/[`writeConfig()`](#writeconfig) 读写。本文件定义两个持久化表面：`storage_config.json`，**总是**留在默认应用目录（无论任何自定义存储路径；自定义路径本身、亲密可见性、主题、语言区域、周起始日、托盘设置、备份设置、本地 API 设置、列表列数偏好、端侧 AI 开关——见 [端侧 AI](../../../../on-device-ai.md)），以及 `todo_data.json`（由 `TodoData` 包裹：每日模板、一次性任务、完成日志、评分日志、早间/完成提醒设置、任务排序模式/自定义顺序、`settingsModifiedAt`）。字段级概念描述见 [Todo](../../../../features/todo.md#storage) 和 [数据格式](../../../../data-formats.md#todo--todo_datajson)，本文件实现的全局写队列/原子写约定见 [架构](../../../../architecture.md)。`Task`/`DailyCompletionLog`/`DailyScoreLog` 来自 [`../models/task.dart`](../models/task.md)；保存经 [`JsonPreservation.encodeForFile`](../../../shared/utils/json_preservation.md#encodeforfile) 和 [`DataFileSafety.writeValidatedDataJson`](../../../shared/services/data_file_safety.md#writevalidateddatajson) 保留/验证。
 
 ## 声明

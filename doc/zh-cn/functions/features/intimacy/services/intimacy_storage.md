@@ -1,5 +1,7 @@
 # lib/features/intimacy/services/intimacy_storage.dart
 
+启用 WebDAV v2 后，注册模块通过 SQLite 读写，关联修改共用修订号，只有实际变化的记录进入待发集合。原文件路径用于标识模块。
+
 `intimacy_data.json` 的持久化层：经单个串行化写队列加载/保存 [`IntimacyData`](../models/intimacy_record.md#intimacydata-new)，既有文件存在但无法安全读取时抛类型化异常，并把"不覆盖未知字段"和原子写入加校验工作分别委托给 [`JsonPreservation`](../../../shared/utils/json_preservation.md#encodeforfile) 和 `DataFileSafety.writeValidatedDataJson`（`lib/shared/services/data_file_safety.dart`）。它还在首次加载时拥有把旧独立 `timer_history.json` 文件折叠进 `IntimacyData.timerHistory` 的一次性迁移。本文件与本代码库其他每个功能的存储服务形态相同（对照 [`weight_storage.dart`](../../weight/services/weight_storage.md)）。它支撑的功能见 [亲密](../../../../features/intimacy.md)，精确 JSON 形态见 [数据格式](../../../../data-formats.md#intimacy--intimacy_datajson)。
 
 ## 声明

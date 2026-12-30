@@ -16,14 +16,14 @@ mirroring the `lib/` tree (with `.dart` replaced by `.md`).
 
 | Measure | Count |
 |---|---|
-| `grep -r '/// Purpose:' lib --include=*.dart` | **1790** |
-| Declarations-table rows across all 122 pages | **1902** |
-| — of those rows, Tier A (full entry) | 1031 |
+| `grep -r '/// Purpose:' lib --include=*.dart` | **1792** |
+| Declarations-table rows across all 122 pages | **1905** |
+| — of those rows, Tier A (full entry) | 1034 |
 | — of those rows, Tier B (index row only) | 871 |
 
 The **Declarations** and **Tier A** columns below count **rows in each page's Declarations
 table**, which is the mechanically checkable figure. A row is not always one `/// Purpose:` block,
-and the 112-row net excess of the table count over the grep count is the sum of per-page differences — a page whose row count
+and the 113-row net excess of the table count over the grep count is the sum of per-page differences — a page whose row count
 differs from its own `grep` carries a `**Reconciliation:**` note saying why. There are
 three recurring reasons:
 
@@ -57,7 +57,7 @@ drifted from the per-file rows.)
 |---|---|---|---|
 | `lib/app/app.dart` | [app/app.md](app/app.md) | 2 | 0 |
 | `lib/app/build_flavor.dart` | [app/build_flavor.md](app/build_flavor.md) | 3 | 1 |
-| `lib/app/data_modules.dart` | [app/data_modules.md](app/data_modules.md) | 15 | 15 |
+| `lib/app/data_modules.dart` | [app/data_modules.md](app/data_modules.md) | 18 | 18 |
 | `lib/app/router.dart` | [app/router.md](app/router.md) | 1 | 1 |
 | `lib/app/theme.dart` | [app/theme.md](app/theme.md) | 7 | 6 |
 
@@ -178,7 +178,7 @@ drifted from the per-file rows.)
 ## l10n/
 
 `lib/l10n/` is already documented at [l10n/INDEX.md](l10n/INDEX.md) (generated code, not part of
-the 1790 `Purpose:` blocks and 1902 table rows above).
+the 1792 `Purpose:` blocks and 1905 table rows above).
 
 ## shared/
 
@@ -224,7 +224,7 @@ the 1790 `Purpose:` blocks and 1902 table rows above).
 | Area | Files | Declarations | Tier A | Tier B |
 |---|---|---|---|---|
 | Root (`lib/`) | 1 | 1 | 1 | 0 |
-| `app/` | 5 | 28 | 23 | 5 |
+| `app/` | 5 | 31 | 26 | 5 |
 | `features/ai/` | 11 | 78 | 23 | 55 |
 | `features/finance/` | 26 | 431 | 207 | 224 |
 | `features/intimacy/` | 15 | 449 | 214 | 235 |
@@ -233,7 +233,7 @@ the 1790 `Purpose:` blocks and 1902 table rows above).
 | `features/todo/` | 12 | 242 | 153 | 89 |
 | `features/weight/` | 4 | 101 | 59 | 42 |
 | `shared/` | 35 | 447 | 308 | 139 |
-| **Total** | **122** | **1902** | **1031** | **871** |
+| **Total** | **122** | **1905** | **1034** | **871** |
 
 Every row here is the arithmetic sum of the per-file rows above, re-derived in v1.5.0 and
 adjusted for the pages v1.5.1 through v1.5.5 touched (v1.5.2 added `id_list_delta.md`; v1.5.3 and
@@ -252,4 +252,4 @@ Version 1.8.3 added the five home-screen widget pages (`home_widget_service.md`,
 per-file rows in the same change (`app/` had drifted to 30/25 against its rows' 26/21), and the
 headline table now reports the per-file sums: the `grep` count is 1790 against 1900 table rows
 across 122 pages, one per non-l10n source file.
-Current per-file table sum: 122 files, 1902 declarations (1031 Tier A, 871 Tier B).
+Current per-file table sum: 122 files, 1905 declarations (1034 Tier A, 871 Tier B).

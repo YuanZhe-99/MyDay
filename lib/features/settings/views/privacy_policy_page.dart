@@ -68,7 +68,7 @@ MyDay!!!!! does not collect, upload, or share any personal information. The app 
 
 Data Storage
 
-All data you enter in the app — tasks, financial records, intimate life records, weight records, and settings — is stored locally on your device. You may change this to a custom path at any time (Desktop only).
+All data you enter in the app — tasks, financial records, intimate life records, weight records, and settings — is stored locally on your device. Choose a custom local folder before switching to WebDAV v2 (Desktop only).
 
 Network Access
 
@@ -76,7 +76,7 @@ MyDay!!!!! accesses the internet only in the following situations:
 
 • Exchange rate updates: The app periodically fetches currency exchange rates from open.er-api.com to keep your multi-currency financial records up to date. Only the base currency code is sent in the request; no personal or financial data is transmitted.
 
-• WebDAV sync: If you enable WebDAV cloud sync, the app sends your data to a WebDAV server that you configure yourself. The app does not send data to any other server.
+• WebDAV sync: If you enable WebDAV cloud sync, the app sends your data to a WebDAV server that you configure yourself. The app does not send data to any other server. Optional WebDAV v2 checks the selected folder with temporary files. After confirmation, SQLite keeps the current records and history on this device. The server receives record changes and referenced images under v2/. These objects are readable by the server. Use HTTPS. Older local and remote data are retained.
 
 • Bank logo fetching: When you add a financial account with a bank association, the app may fetch the bank's logo from Google Favicon, Icon Horse, DuckDuckGo, or Clearbit using the bank's public website URL. No personal data is sent.
 
@@ -119,7 +119,7 @@ MyDay!!!!! 不收集、上传或共享任何个人信息。应用不包含任何
 
 数据存储
 
-您在应用中输入的所有数据——任务、财务记录、亲密生活记录、体重记录和设置——均存储在您的设备本地。您可以随时更改存储路径（仅桌面版）。
+您在应用中输入的所有数据——任务、财务记录、亲密生活记录、体重记录和设置——均存储在您的设备本地。请在启用 WebDAV v2 前选择自定义本机存储路径（仅桌面版）。
 
 网络访问
 
@@ -127,7 +127,7 @@ MyDay!!!!! 仅在以下情况下访问互联网：
 
 • 汇率更新：应用会定期从 open.er-api.com 获取货币汇率，以保持您的多币种财务记录准确。请求中仅发送基准货币代码，不传输任何个人或财务数据。
 
-• WebDAV 同步：如果您启用了 WebDAV 云同步，应用会将您的数据发送到您自行配置的 WebDAV 服务器。应用不会向其他任何服务器发送数据。
+• WebDAV 同步：如果您启用了 WebDAV 云同步，应用会将您的数据发送到您自行配置的 WebDAV 服务器。应用不会向其他任何服务器发送数据。 可选的 WebDAV v2 使用临时文件检查指定目录。确认后，SQLite 在本机保存当前记录和历史。变更记录和引用的图片会同步至服务器的 v2/ 子目录。服务器可以读取这些内容，建议使用 HTTPS。旧版本机和云端数据会保留。
 
 • 银行图标获取：当您添加关联银行的财务账户时，应用可能会通过银行的公开网址从 Google Favicon、Icon Horse、DuckDuckGo 或 Clearbit 获取银行图标。不会发送任何个人数据。
 
@@ -170,7 +170,7 @@ MyDay!!!!! 不收集、上傳或分享任何個人資訊。應用程式不包含
 
 資料儲存
 
-您在應用程式中輸入的所有資料——任務、財務記錄、親密生活記錄、體重記錄和設定——均儲存在您的裝置本機。您可以隨時更改儲存路徑（僅桌面版）。
+您在應用程式中輸入的所有資料——任務、財務記錄、親密生活記錄、體重記錄和設定——均儲存在您的裝置本機。請在啟用 WebDAV v2 前選擇自訂本機儲存路徑（僅桌面版）。
 
 網路存取
 
@@ -178,7 +178,7 @@ MyDay!!!!! 僅在以下情況下存取網際網路：
 
 • 匯率更新：應用程式會定期從 open.er-api.com 取得貨幣匯率，以保持您的多幣種財務記錄準確。請求中僅發送基準貨幣代碼，不傳輸任何個人或財務資料。
 
-• WebDAV 同步：如果您啟用了 WebDAV 雲端同步，應用程式會將您的資料傳送到您自行設定的 WebDAV 伺服器。應用程式不會向其他任何伺服器傳送資料。
+• WebDAV 同步：如果您啟用了 WebDAV 雲端同步，應用程式會將您的資料傳送到您自行設定的 WebDAV 伺服器。應用程式不會向其他任何伺服器傳送資料。 選用的 WebDAV v2 使用暫存檔案檢查指定目錄。確認後，SQLite 在本機儲存目前記錄和歷史。變更記錄與引用圖片會同步至伺服器的 v2/ 子目錄。伺服器可以讀取這些內容，建議使用 HTTPS。舊版本機與雲端資料會保留。
 
 • 銀行圖示取得：當您新增關聯銀行的財務帳戶時，應用程式可能會透過銀行的公開網址從 Google Favicon、Icon Horse、DuckDuckGo 或 Clearbit 取得銀行圖示。不會傳送任何個人資料。
 
@@ -221,7 +221,7 @@ MyDay!!!!! は個人情報の収集、アップロード、共有を一切行い
 
 データ保存
 
-アプリに入力されたすべてのデータ（タスク、財務記録、親密な生活の記録、体重記録、設定）は、お客様のデバイスにローカルで保存されます。保存先はいつでも変更できます（デスクトップ版のみ）。
+アプリに入力されたすべてのデータ（タスク、財務記録、親密な生活の記録、体重記録、設定）は、お客様のデバイスにローカルで保存されます。WebDAV v2 を有効にする前にローカル保存先を選択してください（デスクトップ版のみ）。
 
 ネットワークアクセス
 
@@ -229,7 +229,7 @@ MyDay!!!!! は以下の場合にのみインターネットにアクセスしま
 
 • 為替レートの更新：アプリは open.er-api.com から定期的に為替レートを取得し、複数通貨の財務記録を最新に保ちます。リクエストには基準通貨コードのみが送信され、個人情報や財務データは送信されません。
 
-• WebDAV同期：WebDAVクラウド同期を有効にした場合、アプリはお客様が設定したWebDAVサーバーにデータを送信します。それ以外のサーバーにデータを送信することはありません。
+• WebDAV同期：WebDAVクラウド同期を有効にした場合、アプリはお客様が設定したWebDAVサーバーにデータを送信します。それ以外のサーバーにデータを送信することはありません。 任意の WebDAV v2 は一時ファイルで指定先を確認します。確定後、SQLite が現在の記録と履歴を端末に保存します。変更した記録と参照画像をサーバーの v2/ に同期します。サーバー側で内容を読み取れるため、HTTPS を推奨します。端末とサーバーの旧データは残ります。
 
 • 銀行ロゴの取得：銀行に関連付けられた金融口座を追加する際、アプリは銀行の公開ウェブサイトURLを使用して Google Favicon、Icon Horse、DuckDuckGo、または Clearbit から銀行のロゴを取得する場合があります。個人データは送信されません。
 

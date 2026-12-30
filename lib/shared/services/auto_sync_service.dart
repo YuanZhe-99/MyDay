@@ -31,12 +31,15 @@ class AutoSyncService {
 
   /// Shared scheduler wired to MyDay's trigger topology.
   late final shared.AutoSyncScheduler _scheduler = shared.AutoSyncScheduler(
-    storage: const TodoStorageAdapter(),
+    storage: todoWorkspace,
+    localChanges: todoWorkspace.localChanges,
+    onCancelSync: todoWorkspace.cancel,
     isAutoSyncActive: () async {
       final config = await WebDAVService.loadConfig();
       return config != null &&
           config.isConfigured &&
           config.autoSync &&
+          !(todoWorkspace.state.value?.paused ?? false) &&
           await WebDavPrivacy.allowed();
     },
     runSync: () async {
@@ -61,7 +64,8 @@ class AutoSyncService {
   /// Returns: A detached summary of the latest scheduler state.
   /// Side effects: None.
   /// Notes: Excludes raw transport and diagnostic text.
-  shared.WebDavStatusSnapshot get status => shared.webDavStatusOf(_scheduler);
+  shared.WebDavStatusSnapshot get status =>
+      shared.webDavStatusOf(_scheduler, replica: todoWorkspace.state.value);
 
   /// Purpose: Return the last successful sync time recorded by this service.
   /// Inputs: None.
@@ -176,7 +180,10 @@ class AutoSyncService {
   /// Returns: None.
   /// Side effects: Restarts the 30-second debounce timer.
   /// Notes: Ignored before `start()`.
-  void notifySaved() => _scheduler.notifySaved();
+  void notifySaved() {
+    // The replica emits one event after the whole transaction commits.
+    if (todoWorkspace.state.value == null) _scheduler.notifySaved();
+  }
 
   /// Purpose: Trigger a sync as soon as possible without waiting for the debounce timer.
   /// Inputs: None.

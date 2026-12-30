@@ -65,6 +65,7 @@ class BackupService {
 
   /// Lazily-built engine backing every static entry point.
   static final shared.BackupEngine _engine = shared.BackupEngine(
+    workspace: todoWorkspace,
     storage: TodoStorageAdapter(appDir: _getAppDir),
     modules: todoModuleRegistry,
     timeline: shared.ModuleTimeline('myday', todoReplicaMigration),

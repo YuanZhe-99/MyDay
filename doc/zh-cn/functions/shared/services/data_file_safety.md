@@ -1,5 +1,7 @@
 # lib/shared/services/data_file_safety.dart
 
+启用 WebDAV v2 后，模块校验后由活动工作区写入，设备偏好仍使用原来的原子写入流程。
+
 **拆分文件。** 通用原子 tmp-然后-重命名写入器移到 `myapps_data` 包（`lib/src/storage/atomic_io.dart`）并经此处薄包装重新导出。验证分发留下，但现在读取模块注册表而非自己的硬编码文件列表和对模型解析器的 `switch`。
 
 `DataFileValidationException` 也以相同形态移到包——`fileName`、`message` 和 `'$fileName: $message'` `toString()`——并重新导出，因此既有捕获点和它们浮出的消息不变。

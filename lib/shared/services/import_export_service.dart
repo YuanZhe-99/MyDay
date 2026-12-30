@@ -23,6 +23,7 @@ class ImportExportService {
   /// archive carrying a payload that a model cannot parse is refused before a
   /// single file is replaced — the behavior `DataFileSafety` used to provide.
   static final shared.ZipTransfer _zip = shared.ZipTransfer(
+    workspace: todoWorkspace,
     storage: const TodoStorageAdapter(),
     modules: todoModuleRegistry,
     archiveNamePrefix: todoArchiveNamePrefix,

@@ -1,5 +1,7 @@
 # lib/shared/services/import_export_service.dart
 
+With WebDAV v2 enabled, ZIP export reads registered data and images together. Import validates the selection and commits it as one revision.
+
 **Facade over the shared engine.** The whole file now delegates to the `myapps_data` package
 (`lib/src/data/zip_transfer.dart`). MyDay has no Markdown export, so nothing else remains.
 

@@ -1,5 +1,9 @@
 # Version history
 
+## 1.8.6 — Optional WebDAV v2 incremental sync (2026-12-30)
+
+Use [WebDAV settings](sync.md) to check the server, choose an initial source or review differences before joining an existing library. Activated devices use SQLite and retain pending changes across restarts. Backup, restore and ZIP transfer follow the active library. Existing installations switch only on confirmation.
+
 ## 1.8.5 — Local recovery points and sync status (2026-12-29)
 
 Manual and daily backups can now store incremental recovery points. History groups entries by day, filters by format and identifies protection points saved before restoration. Keep the entire `backups/timeline-v3/` folder together. Existing full backups remain readable. The WebDAV page shows pending edits, unconfirmed uploads, conflicts and retry times. The app retains the current file protocol, the existing remote path and its daily reminder schedule.

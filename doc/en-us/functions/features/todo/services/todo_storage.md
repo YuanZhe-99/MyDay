@@ -1,5 +1,7 @@
 # lib/features/todo/services/todo_storage.dart
 
+With WebDAV v2 enabled, registered module reads and saves use SQLite. Related changes share a revision, and only changed records enter the pending set. The original file path identifies the module.
+
 `TodoStorage` is **the central storage/config hub for the whole app**, not just Todo — nearly every
 other feature's storage service resolves its app directory through
 [`TodoStorage.getAppDir()`](#getappdir), and every module's config-style settings (not just Todo's)

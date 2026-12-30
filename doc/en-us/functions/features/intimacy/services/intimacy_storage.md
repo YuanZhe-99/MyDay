@@ -1,5 +1,7 @@
 # lib/features/intimacy/services/intimacy_storage.dart
 
+With WebDAV v2 enabled, registered module reads and saves use SQLite. Related changes share a revision, and only changed records enter the pending set. The original file path identifies the module.
+
 Persistence layer for `intimacy_data.json`: loads/saves [`IntimacyData`](../models/intimacy_record.md#intimacydata-new)
 through a single serialized write queue, throwing a typed exception when an existing file exists but
 cannot be safely read, and delegating the "don't clobber unknown fields" and atomic-write-plus-

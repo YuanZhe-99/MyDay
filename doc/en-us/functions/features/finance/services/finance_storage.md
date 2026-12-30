@@ -1,5 +1,7 @@
 # lib/features/finance/services/finance_storage.dart
 
+With WebDAV v2 enabled, registered module reads and saves use SQLite. Related changes share a revision, and only changed records enter the pending set. The original file path identifies the module.
+
 Persistence layer for `finance_data.json`: the `FinanceData` model (accounts, categories,
 transactions, subscriptions, plus persisted UI settings like subscription reminder time and account
 picker preferences) and `FinanceStorage`, which loads/saves it through a single serialized write

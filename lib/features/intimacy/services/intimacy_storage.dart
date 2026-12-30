@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import '../../../app/data_modules.dart';
 import '../../../shared/services/data_file_safety.dart';
 import '../../../shared/utils/json_preservation.dart';
 import '../../../shared/services/home_widget_service.dart';
@@ -50,10 +51,9 @@ class IntimacyStorage {
   /// so callers never treat corrupted intimacy data as an empty dataset.
   static Future<IntimacyData?> load() async {
     final file = await _getFile();
-    if (!await file.exists()) return null;
-
     try {
-      final raw = await file.readAsString();
+      final raw = await todoWorkspace.read(file);
+      if (raw == null) return null;
 
       final json = jsonDecode(raw) as Map<String, dynamic>;
       var data = IntimacyData.fromJson(json);
@@ -90,9 +90,9 @@ class IntimacyStorage {
   /// Notes: Internal helper used within this file only.
   static Future<void> _saveNow(IntimacyData data) async {
     final file = await _getFile();
-    final jsonStr = await JsonPreservation.encodeForFile(
-      file: file,
-      next: data.toJson(),
+    final jsonStr = JsonPreservation.preserveJsonString(
+      sourceJsons: [await todoWorkspace.read(file)],
+      nextJson: jsonEncode(data.toJson()),
       schema: dataFilePreservationSchemas[_fileName]!,
     );
     await DataFileSafety.writeValidatedDataJson(file, jsonStr);

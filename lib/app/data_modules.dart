@@ -183,6 +183,13 @@ Future<FinanceData> migrateFinanceForcedBalances(FinanceData data) async {
   // unreadable rates file then surfaces as `ExchangeRateStorageException`.
   if (!needsForcedBalanceMigration(data.accounts)) return data;
   final rateData = await ExchangeRateStorage.load();
+  return _withBalances(data, rateData);
+}
+
+/// Purpose: Apply the existing forced balance policy with rates from the same snapshot.
+/// Inputs: Accounts, transactions and rates. Returns: Normalized financial records.
+/// Side effects: None. Notes: This function runs in both storage engines.
+FinanceData _withBalances(FinanceData data, ExchangeRateData rateData) {
   final migration = migrateForcedBalances(
     accounts: data.accounts,
     transactions: data.transactions,
@@ -450,4 +457,33 @@ final ModuleRegistry todoModuleRegistry = ModuleRegistry([
 final todoReplicaMigration = ReplicaMigration(
   todoModuleRegistry,
   todoReplicaLayout,
+  concurrentMerges: const {'exchangeRates', profileModuleId},
+  afterMerge: {'finance': _normalizeFinance},
+);
+
+/// Purpose: Apply balance migration after remote commits and conflict review.
+/// Inputs: Merged finance JSON and a transaction-local document reader.
+/// Returns: Original or migrated JSON preserving extension fields. Side effects: None.
+/// Notes: Without a rates document the existing first-load migration supplies defaults.
+String _normalizeFinance(String text, String? Function(String) read) {
+  final data = FinanceData.fromJson(jsonDecode(text) as Map<String, dynamic>);
+  if (!needsForcedBalanceMigration(data.accounts)) return text;
+  final rates = read('exchangeRates');
+  if (rates == null) return text;
+  final normalized = _withBalances(
+    data,
+    ExchangeRateData.fromJson(jsonDecode(rates) as Map<String, dynamic>),
+  );
+  return JsonPreservation.preserveJsonString(
+    nextJson: jsonEncode(normalized.toJson()),
+    sourceJsons: [text],
+    schema: dataFilePreservationSchemas[financeDataFileName]!,
+  );
+}
+
+/// The app's single local authority for v2 activation, module writes and sync.
+final todoWorkspace = ReplicaWorkspace(
+  'myday',
+  todoReplicaMigration,
+  const TodoStorageAdapter(),
 );

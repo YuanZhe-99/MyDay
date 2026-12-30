@@ -1,5 +1,7 @@
 # lib/features/finance/services/exchange_rate_storage.dart
 
+With WebDAV v2 enabled, registered module reads and saves use SQLite. Related changes share a revision, and only changed records enter the pending set. The original file path identifies the module.
+
 Persistence layer for `exchange_rates.json`, storing exchange rates as a deduplicated history of
 immutable `RateSnapshot`s plus a `currentSnapshotId` pointer, rather than a single flat
 currency-pair map — this is what lets `Transaction.rateSnapshotId` reconstruct the exact rate that

@@ -1,5 +1,7 @@
 # lib/shared/services/image_service.dart
 
+With WebDAV v2 enabled, the active image view holds new images until the referencing module commits. Remote files are recreated from verified blobs.
+
 Static-only service for local image storage: picking a file from the OS picker, downloading a
 remote image (e.g. a bank logo), copying a bundled asset image (a bundled bank logo, Full builds
 only), resolving a stored relative path back to an absolute `File`, and deleting a stored image.

@@ -70,7 +70,7 @@ class DataFileSafety {
     String jsonContent,
   ) async {
     validateDataJson(p.basename(file.path), jsonContent);
-    await atomicWriteString(file, jsonContent);
+    await todoWorkspace.write(file, jsonContent, atomicWriteString);
   }
 
   /// Purpose: Atomically write text to a file through a same-directory temp file.

@@ -1,5 +1,7 @@
 # lib/features/finance/services/exchange_rate_storage.dart
 
+启用 WebDAV v2 后，注册模块通过 SQLite 读写，关联修改共用修订号，只有实际变化的记录进入待发集合。原文件路径用于标识模块。
+
 `exchange_rates.json` 的持久化层，把汇率存储为不可变 `RateSnapshot` 的去重历史加 `currentSnapshotId` 指针，而不是单个平铺币种对映射——这正是让 `Transaction.rateSnapshotId` 重建历史交易记录时生效的确切汇率的东西（见 [`ratesAt`](#ratesat) 和 [`balance_util.dart`](balance_util.md) 的 `_accountTransactionDelta`）。`load()` 透明地把旧平铺映射文件格式迁移进第一个快照。自 v1.5.2 起，已存在但无法读取或解析的文件会抛出 [`ExchangeRateStorageException`](#exchangeratestorageexception-new)，不再静默回退到默认汇率；[`_saveNow`](#savenow) 也拒绝覆盖这样的文件。功能级概览见 [财务](../../../../features/finance.md#exchange-rates)，调用 [`updateRates`](#updaterates) 的实时获取客户端见 [`ExchangeRateApi`](exchange_rate_api.md)。
 
 ## 声明

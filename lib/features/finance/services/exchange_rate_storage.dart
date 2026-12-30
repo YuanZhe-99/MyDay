@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:uuid/uuid.dart';
 
+import '../../../app/data_modules.dart';
 import '../../../shared/services/data_file_safety.dart';
 import '../../../shared/utils/json_preservation.dart';
 import '../../todo/services/todo_storage.dart';
@@ -160,10 +161,11 @@ class ExchangeRateStorage {
   /// snapshot history is never replaced by a default snapshot on the next save.
   static Future<ExchangeRateData> load() async {
     final file = await _getFile();
-    if (!await file.exists()) return _defaultData();
     final String raw;
     try {
-      raw = await file.readAsString();
+      final text = await todoWorkspace.read(file);
+      if (text == null) return _defaultData();
+      raw = text;
     } catch (e) {
       throw ExchangeRateStorageException('Failed to read $_fileName: $e');
     }
@@ -209,13 +211,14 @@ class ExchangeRateStorage {
   static Future<void> _saveNow(ExchangeRateData data) async {
     final file = await _getFile();
     var preserveUnknown = true;
-    if (await file.exists()) {
-      final String raw;
-      try {
-        raw = await file.readAsString();
-      } catch (e) {
-        throw ExchangeRateStorageException('Failed to read $_fileName: $e');
-      }
+    final String? existingText;
+    try {
+      existingText = await todoWorkspace.read(file);
+    } catch (e) {
+      throw ExchangeRateStorageException('Failed to read $_fileName: $e');
+    }
+    if (existingText != null) {
+      final raw = existingText;
       if (raw.trim().isNotEmpty) {
         Object? existing;
         try {
@@ -236,9 +239,9 @@ class ExchangeRateStorage {
       );
       return;
     }
-    final jsonStr = await JsonPreservation.encodeForFile(
-      file: file,
-      next: data.toJson(),
+    final jsonStr = JsonPreservation.preserveJsonString(
+      sourceJsons: [existingText],
+      nextJson: jsonEncode(data.toJson()),
       schema: dataFilePreservationSchemas[_fileName]!,
     );
     await DataFileSafety.writeValidatedDataJson(file, jsonStr);

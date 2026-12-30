@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:myapps_data/myapps_data.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../../../app/data_modules.dart';
 import '../../../shared/services/data_file_safety.dart';
 import '../../../shared/utils/adaptive_layout.dart';
 import '../../../shared/utils/json_preservation.dart';
@@ -696,7 +697,7 @@ class TodoStorage {
   /// Notes: None.
   static Future<bool> fileExists() async {
     final file = await _getFile();
-    return file.exists();
+    return (await todoWorkspace.read(file)) != null;
   }
 
   /// Load data. Returns null only when the file does not exist.
@@ -708,10 +709,9 @@ class TodoStorage {
   /// corrupted todo data as an empty dataset.
   static Future<TodoData?> load() async {
     final file = await _getFile();
-    if (!await file.exists()) return null;
-
     try {
-      final raw = await file.readAsString();
+      final raw = await todoWorkspace.read(file);
+      if (raw == null) return null;
       final json = jsonDecode(raw) as Map<String, dynamic>;
       return TodoData.fromJson(json);
     } on FormatException catch (e) {
@@ -743,9 +743,9 @@ class TodoStorage {
   /// Notes: Internal helper used within this file only.
   static Future<void> _saveNow(TodoData data) async {
     final file = await _getFile();
-    final jsonStr = await JsonPreservation.encodeForFile(
-      file: file,
-      next: data.toJson(),
+    final jsonStr = JsonPreservation.preserveJsonString(
+      sourceJsons: [await todoWorkspace.read(file)],
+      nextJson: jsonEncode(data.toJson()),
       schema: dataFilePreservationSchemas[_fileName]!,
     );
     await DataFileSafety.writeValidatedDataJson(file, jsonStr);
@@ -783,6 +783,8 @@ class TodoStorage {
   static Future<bool> setStoragePath(String? newPath) async {
     try {
       final oldDir = await getAppDir();
+      // An open WAL must never be moved by the legacy recursive file copier.
+      if (await todoWorkspace.enabled(oldDir)) return false;
 
       _customPath = newPath;
       await _saveConfig();

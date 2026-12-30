@@ -1,5 +1,7 @@
 # lib/shared/services/image_service.dart
 
+启用 WebDAV v2 后，新图片先进入活动图片目录，引用该图片的模块提交时一并登记。远端图片由校验过的对象重建。
+
 纯静态本地图像存储服务：从操作系统选择器挑选文件、下载远程图像（如银行标志）、复制内置资源图像（内置银行标志，仅限完整版构建）、把存储的相对路径解析回绝对 `File`、删除存储图像。所有图像住在 `<appDir>/images/` 下，带基于 UUID 的文件名，扩展名记录图像格式；自 v1.4.5 起其中包括 `.svg`，财务界面通过 [`StoredImage`](../widgets/stored_image.md) 渲染它（`.svg` 原本就是 `downloadAndSave` 可能产生的扩展名，只是此前无法显示）。被财务（账户/订阅图像）、亲密（伴侣/玩具照片）使用，并被 [同步 — 逐文件错误处理而非整体同步中止](../../../sync.md#per-file-error-handling-not-whole-sync-abort) 描述的同步图像传输逻辑引用。
 
 ## 声明

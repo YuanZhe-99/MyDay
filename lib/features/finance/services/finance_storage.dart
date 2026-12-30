@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import '../../../app/data_modules.dart';
 import '../../../shared/utils/json_preservation.dart';
 import '../../todo/services/todo_storage.dart';
 import '../models/finance.dart';
@@ -198,10 +199,9 @@ class FinanceStorage {
   /// its `ExchangeRateStorageException` is rethrown unchanged.
   static Future<FinanceData?> load() async {
     final file = await _getFile();
-    if (!await file.exists()) return null;
-
     try {
-      final raw = await file.readAsString();
+      final raw = await todoWorkspace.read(file);
+      if (raw == null) return null;
 
       final json = jsonDecode(raw) as Map<String, dynamic>;
       final data = FinanceData.fromJson(json);
@@ -278,12 +278,12 @@ class FinanceStorage {
   /// Notes: Internal helper used within this file only.
   static Future<void> _saveNow(FinanceData data) async {
     final file = await _getFile();
-    final jsonStr = await JsonPreservation.encodeForFile(
-      file: file,
-      next: data.toJson(),
+    final jsonStr = JsonPreservation.preserveJsonString(
+      sourceJsons: [await todoWorkspace.read(file)],
+      nextJson: jsonEncode(data.toJson()),
       schema: dataFilePreservationSchemas[_fileName]!,
     );
-    await _atomicWriteJson(file, jsonStr);
+    await todoWorkspace.write(file, jsonStr, _atomicWriteJson);
     HomeWidgetService.notifyDataChanged();
   }
 

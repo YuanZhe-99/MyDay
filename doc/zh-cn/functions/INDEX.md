@@ -14,12 +14,12 @@ WebDAVConfigPage.build 将通用设置控件委托给 myapps_data。声明数量
 
 | 度量 | 计数 |
 |---|---|
-| `grep -r '/// Purpose:' lib --include=*.dart` | **1790** |
-| 全部 122 页的声明表行 | **1902** |
-| ——其中 Tier A（完整条目） | 1031 |
+| `grep -r '/// Purpose:' lib --include=*.dart` | **1792** |
+| 全部 122 页的声明表行 | **1905** |
+| ——其中 Tier A（完整条目） | 1034 |
 | ——其中 Tier B（仅索引行） | 871 |
 
-下面的 **Declarations** 和 **Tier A** 列统计**每页声明表中的行**，这是可机械检查的数字。一行不总是一个 `/// Purpose:` 块，表行数超出 grep 计数的 112 行净差额是各页差额之和——行数与自己的 `grep` 不同的页面带一条 `**Reconciliation:**` 说明原因。有三个反复出现的原因：
+下面的 **Declarations** 和 **Tier A** 列统计**每页声明表中的行**，这是可机械检查的数字。一行不总是一个 `/// Purpose:` 块，表行数超出 grep 计数的 113 行净差额是各页差额之和——行数与自己的 `grep` 不同的页面带一条 `**Reconciliation:**` 说明原因。有三个反复出现的原因：
 
 - **文件级库注释**（`backup_service.dart`、`webdav_service.dart`、`import_export_service.dart`、`json_preservation.dart`、`sync_progress.dart`、`sync_wake_lock.dart`）：`import` 块上方的一个 `/// Purpose:` 块记录文件，不记录声明，因此被 `grep` 计数但得不到行。
 - **没有 `Purpose:` 块的真实声明**（枚举、typedef、顶层 `const`、Riverpod provider、`appRouter`）：无 `grep` 命中，但有一行，因为它们是文件表面的一部分。
@@ -42,7 +42,7 @@ WebDAVConfigPage.build 将通用设置控件委托给 myapps_data。声明数量
 |---|---|---|---|
 | `lib/app/app.dart` | [app/app.md](app/app.md) | 2 | 0 |
 | `lib/app/build_flavor.dart` | [app/build_flavor.md](app/build_flavor.md) | 3 | 1 |
-| `lib/app/data_modules.dart` | [app/data_modules.md](app/data_modules.md) | 15 | 15 |
+| `lib/app/data_modules.dart` | [app/data_modules.md](app/data_modules.md) | 18 | 18 |
 | `lib/app/router.dart` | [app/router.md](app/router.md) | 1 | 1 |
 | `lib/app/theme.dart` | [app/theme.md](app/theme.md) | 7 | 6 |
 
@@ -162,7 +162,7 @@ WebDAVConfigPage.build 将通用设置控件委托给 myapps_data。声明数量
 
 ## l10n/
 
-`lib/l10n/` 已在 [l10n/INDEX.md](l10n/INDEX.md) 中记录（生成代码，不属于上面 1790 个 `Purpose:` 块和 1902 个表行）。
+`lib/l10n/` 已在 [l10n/INDEX.md](l10n/INDEX.md) 中记录（生成代码，不属于上面 1792 个 `Purpose:` 块和 1905 个表行）。
 
 ## shared/
 
@@ -208,7 +208,7 @@ WebDAVConfigPage.build 将通用设置控件委托给 myapps_data。声明数量
 | 区域 | 文件 | 声明数 | Tier A | Tier B |
 |---|---|---|---|---|
 | 根（`lib/`） | 1 | 1 | 1 | 0 |
-| `app/` | 5 | 28 | 23 | 5 |
+| `app/` | 5 | 31 | 26 | 5 |
 | `features/ai/` | 11 | 78 | 23 | 55 |
 | `features/finance/` | 26 | 431 | 207 | 224 |
 | `features/intimacy/` | 15 | 449 | 214 | 235 |
@@ -217,10 +217,10 @@ WebDAVConfigPage.build 将通用设置控件委托给 myapps_data。声明数量
 | `features/todo/` | 12 | 242 | 153 | 89 |
 | `features/weight/` | 4 | 101 | 59 | 42 |
 | `shared/` | 35 | 447 | 308 | 139 |
-| **总计** | **122** | **1902** | **1031** | **871** |
+| **总计** | **122** | **1905** | **1034** | **871** |
 
 这里的每行都是上面逐文件行的算术和，在 v1.5.0 中重新派生，并按 v1.5.1 至 v1.5.5 触及的页面调整（v1.5.2 新增了 `id_list_delta.md`；v1.5.3 和 v1.5.4 扩充了体重和亲密的洞察事实页；v1.5.5 新增了 `thrust_timeline.md`、`record_detail_page.md` 和 `thrust_timeline_chart.md`，扩充了 `intimacy_record.md`、`intimacy_page.md`、`timer_page.md` 和 `adaptive_layout.md`，并更正了 `adaptive_layout.md` 的对账说明——它曾声称 17 个 `Purpose:` 块和 56 行，而文件实际是 16 和 55）。文件计数也与 `find lib -name '*.dart' -not -path 'lib/l10n/*'` 完全匹配——113 个源文件、113 个页面，没有无页面的文件，也没有无文件的页面。1.6.0 又新增了六个 `features/profile/` 页面和 `status_colors.md`，并扩充了 `theme.md`、`data_modules.md`、`shell_scaffold.md`、`app_settings.md`、`todo_storage.md` 和 `settings_page.md`。
 
 1.6.1 又新增了 `avatar_image.md` 和 `avatar_editor.md`，并扩充了 `shell_scaffold.md`、`adaptive_layout.md`、`app_settings.md`、`todo_storage.md`、`settings_page.md`、`profile_store.md`、`profile_provider.md` 和 `profile_header.md`：`grep` 计数现为 1795，对应 113 页中的 1865 个表行，每个源文件一页。
 1.8.3 新增五个桌面小组件页面（`home_widget_service.md`、`home_widget_payloads.md`、`home_widget_actions.md`、`home_widget_settings_page.md`、`home_widget_preview.md`），并扩充了 `intimacy_record.md`、`timer_page.md`、`intimacy_page.md`、`todo_page.md`、`weight_page.md` 和 `finance_page.md`。区域总计在同一变更中由逐文件行重新派生（`app/` 曾漂移为 30/25，而其各行之和为 26/21），顶部表格现在报告逐文件合计：`grep` 计数为 1790，对应 122 页中的 1900 个表行，每个非 l10n 源文件一页。
-当前逐文件表合计：122 个文件、1902 个声明（Tier A 1031，Tier B 871）。
+当前逐文件表合计：122 个文件、1905 个声明（Tier A 1034，Tier B 871）。
